@@ -60,6 +60,33 @@ for (const r of rels) {
 }
 console.log(`ok referential integrity: ${ids.size} notations, ${mids.size} meanings`);
 
+// bidi_mirrored: boolean, and equal to field 10 of UnicodeData.txt for these codepoints
+const expectedMirrored = {
+  "U+2201": true,  // 2201;COMPLEMENT;Sm;0;ON;;;;;Y;;;;;
+  "U+2202": true,  // 2202;PARTIAL DIFFERENTIAL;Sm;0;ON;;;;;Y;;;;;
+  "U+2203": true,  // 2203;THERE EXISTS;Sm;0;ON;;;;;Y;;;;;
+  "U+2212": false, // 2212;MINUS SIGN;Sm;0;ES;;;;;N;;;;;
+  "U+2260": true,  // 2260;NOT EQUAL TO;Sm;0;ON;003D 0338;;;;Y;;;;;
+};
+for (const n of notations) {
+  const u = n.unicode;
+  if (!u || u === "none" || typeof u !== "object") continue;
+  if (typeof u.bidi?.bidi_mirrored !== "boolean") fail(`bidi_mirrored is not a boolean in ${n.notation_id}`);
+}
+for (const [cp, expected] of Object.entries(expectedMirrored)) {
+  const rec = notations.find((n) => n.unicode && n.unicode !== "none" && n.unicode.codepoints?.[0] === cp);
+  if (!rec) fail(`no record for ${cp}`);
+  else if (rec.unicode.bidi.bidi_mirrored !== expected) fail(`bidi_mirrored for ${cp}: expected ${expected}, got ${rec.unicode.bidi.bidi_mirrored}`);
+}
+
+// unicode_tr25_math_class: always an object with value and provenance
+for (const n of notations) {
+  const c = n.syntax_classes?.unicode_tr25_math_class;
+  if (typeof c !== "object" || c === null || !("value" in c) || typeof c.provenance !== "object" || c.provenance === null) {
+    fail(`unicode_tr25_math_class is not an object with value and provenance in ${n.notation_id}`);
+  }
+}
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;
