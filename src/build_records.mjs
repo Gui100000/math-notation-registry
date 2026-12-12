@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { writeJsonl } from "./jsonl.mjs";
 
@@ -155,7 +156,11 @@ const rels = [
 ];
 
 const out = path.join("data", "core");
-for (const [name, rows] of [["notations", notations], ["meanings", meanings], ["notation_meanings", links], ["representations", reps], ["relations", rels]]) {
+// notations.jsonl is an input: it holds the codepoint records built by
+// tools/generate_codepoint_records.mjs. Write it only when it is missing.
+const notationsPath = path.join(out, "notations.jsonl");
+if (!fs.existsSync(notationsPath)) writeJsonl(notationsPath, notations);
+for (const [name, rows] of [["meanings", meanings], ["notation_meanings", links], ["representations", reps], ["relations", rels]]) {
   writeJsonl(path.join(out, `${name}.jsonl`), rows);
 }
 console.log(
