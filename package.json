@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
+    "build": "node src/build_records.mjs && node src/build_cases.mjs",
     "test": "node src/validate.mjs"
   },
   "dependencies": {

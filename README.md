@@ -18,7 +18,7 @@ All tests pass. Nothing here is a finished dataset.
 schemas/    JSON Schema Draft 2020-12 (common, notations, relational-entities)
 data/core/  JSONL, the source of truth (CC0)
 fixtures/   cases.jsonl: 15 records that must validate, 10 that must not
-src/        build_records.py, build_cases.py, validate.mjs
+src/        build_records.mjs, build_cases.mjs, jsonl.mjs, validate.mjs
 docs/       ID-POLICY.md, DECISIONS.md
 manifest.json      counts and sha256 of every data file
 sources.lock.json  pinned upstream versions and hashes
@@ -28,8 +28,11 @@ sources.lock.json  pinned upstream versions and hashes
 
 ```
 npm install
-npm test
+npm run build   # regenerates data/core/*.jsonl and fixtures/cases.jsonl
+npm test        # validates every record against the schemas
 ```
+
+The whole toolchain is JavaScript, on Node 20 or later. There is no Python step.
 
 `npm test` validates every record, checks referential integrity, and runs the fixture cases
 (positive must pass, negative must fail).
