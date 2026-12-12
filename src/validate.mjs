@@ -39,6 +39,14 @@ for (const [file, rows, validate] of checks) {
 const ids = new Set(), dupes = new Set();
 for (const n of notations) { if (ids.has(n.notation_id)) dupes.add(n.notation_id); ids.add(n.notation_id); }
 if (dupes.size) fail("duplicate notation_id: " + [...dupes].join(", "));
+const seenCodepoints = new Map();
+for (const n of notations) {
+  const u = n.unicode;
+  if (!u || u === "none" || !Array.isArray(u.codepoints) || !u.codepoints.length) continue;
+  const cp = u.codepoints[0];
+  if (seenCodepoints.has(cp)) fail(`duplicate codepoint ${cp}: ${seenCodepoints.get(cp)} and ${n.notation_id}`);
+  else seenCodepoints.set(cp, n.notation_id);
+}
 const mids = new Set(meanings.map((m) => m.meaning_id));
 for (const l of links) {
   if (!ids.has(l.notation_id)) fail(`link points to unknown notation ${l.notation_id}`);
