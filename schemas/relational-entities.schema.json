@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-notation-registry.org/schemas/relational-entities.schema.json",
+  "title": "Relational Entities Bundle",
+  "anyOf": [
+    {
+      "$ref": "#/$defs/Representation"
+    },
+    {
+      "$ref": "#/$defs/Meaning"
+    },
+    {
+      "$ref": "#/$defs/NotationMeaningLink"
+    },
+    {
+      "$ref": "#/$defs/Relation"
+    },
+    {
+      "$ref": "#/$defs/HistoryRecord"
+    }
+  ],
+  "$defs": {
+    "Representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rep_id",
+        "schema_version",
+        "notation_id",
+        "system",
+        "engine",
+        "markup",
+        "packages",
+        "test_environment",
+        "test_result",
+        "provenance"
+      ],
+      "properties": {
+        "rep_id": {
+          "type": "string",
+          "pattern": "^rep:[a-z0-9_.-]+$"
+        },
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "notation_id": {
+          "type": "string",
+          "pattern": "^not:[a-z0-9_]+:[A-Za-z0-9_+-]+$"
+        },
+        "system": {
+          "type": "string",
+          "enum": [
+            "latex",
+            "katex",
+            "mathjax",
+            "typst",
+            "mathml_core",
+            "mathml4",
+            "html_entity",
+            "openmath"
+          ]
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "pdflatex",
+            "xelatex",
+            "lualatex",
+            "katex_js",
+            "mathjax_chtml",
+            "mathjax_svg",
+            "typst_cli",
+            "browser_mathml",
+            "spec_only"
+          ]
+        },
+        "markup": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "test_environment": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "distribution",
+                "distribution_year",
+                "math_font",
+                "glyph_present_in_font"
+              ],
+              "properties": {
+                "distribution": {
+                  "$ref": "common.schema.json#/$defs/NonEmptyString"
+                },
+                "distribution_year": {
+                  "type": "integer",
+                  "minimum": 2020
+                },
+                "math_font": {
+                  "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+                },
+                "glyph_present_in_font": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "test_result": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "warning",
+            "untested"
+          ]
+        },
+        "provenance": {
+          "$ref": "common.schema.json#/$defs/Provenance"
+        }
+      }
+    },
+    "Meaning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "meaning_id",
+        "schema_version",
+        "canonical_name_en",
+        "definitions",
+        "external_ids",
+        "speech",
+        "disputes",
+        "lifecycle",
+        "provenance"
+      ],
+      "properties": {
+        "meaning_id": {
+          "type": "string",
+          "pattern": "^ctx:[a-z0-9_]+\\.[a-z0-9_]+(\\.[a-z0-9_]+)?$"
+        },
+        "schema_version": {
+          "$ref": "common.schema.json#/$defs/SchemaVersion"
+        },
+        "canonical_name_en": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "definitions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "text_en",
+              "text_type",
+              "license",
+              "provenance"
+            ],
+            "properties": {
+              "text_en": {
+                "$ref": "common.schema.json#/$defs/NonEmptyString"
+              },
+              "text_type": {
+                "type": "string",
+                "enum": [
+                  "original_cc0_synthesis",
+                  "original_cc0_paraphrase",
+                  "verified_public_domain_quote"
+                ]
+              },
+              "license": {
+                "type": "string",
+                "enum": [
+                  "CC0-1.0",
+                  "Public-Domain"
+                ]
+              },
+              "quote_audit_ref": {
+                "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+              },
+              "provenance": {
+                "$ref": "common.schema.json#/$defs/Provenance"
+              }
+            }
+          }
+        },
+        "external_ids": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "openmath_cd",
+            "mathml4_intent",
+            "wikidata_qid"
+          ],
+          "properties": {
+            "openmath_cd": {
+              "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+            },
+            "mathml4_intent": {
+              "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+            },
+            "wikidata_qid": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "const": "none"
+                },
+                {
+                  "type": "string",
+                  "pattern": "^Q[1-9][0-9]*$"
+                }
+              ]
+            }
+          }
+        },
+        "speech": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "locale",
+              "default_template",
+              "engine_source",
+              "provenance"
+            ],
+            "properties": {
+              "locale": {
+                "type": "string",
+                "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+              },
+              "default_template": {
+                "$ref": "common.schema.json#/$defs/NonEmptyString"
+              },
+              "engine_source": {
+                "type": "string",
+                "enum": [
+                  "MathCAT",
+                  "SRE",
+                  "manual"
+                ]
+              },
+              "provenance": {
+                "$ref": "common.schema.json#/$defs/Provenance"
+              }
+            }
+          }
+        },
+        "disputes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "summary_en",
+              "positions"
+            ],
+            "properties": {
+              "summary_en": {
+                "$ref": "common.schema.json#/$defs/NonEmptyString"
+              },
+              "positions": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "claim_en",
+                    "provenance"
+                  ],
+                  "properties": {
+                    "claim_en": {
+                      "$ref": "common.schema.json#/$defs/NonEmptyString"
+                    },
+                    "provenance": {
+                      "$ref": "common.schema.json#/$defs/Provenance"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "lifecycle": {
+          "$ref": "common.schema.json#/$defs/Lifecycle"
+        },
+        "provenance": {
+          "$ref": "common.schema.json#/$defs/Provenance"
+        }
+      }
+    },
+    "NotationMeaningLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "notation_id",
+        "meaning_id",
+        "marker",
+        "arity",
+        "fixity",
+        "precedence_tier",
+        "associativity",
+        "provenance"
+      ],
+      "properties": {
+        "notation_id": {
+          "type": "string",
+          "pattern": "^not:[a-z0-9_]+:[A-Za-z0-9_+-]+$"
+        },
+        "meaning_id": {
+          "type": "string",
+          "pattern": "^ctx:[a-z0-9_]+\\.[a-z0-9_]+(\\.[a-z0-9_]+)?$"
+        },
+        "marker": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary",
+            "rare",
+            "disputed"
+          ]
+        },
+        "arity": {
+          "type": "string",
+          "enum": [
+            "0-ary",
+            "unary",
+            "binary",
+            "ternary",
+            "n-ary",
+            "variadic",
+            "binding"
+          ]
+        },
+        "fixity": {
+          "type": "string",
+          "enum": [
+            "prefix",
+            "infix",
+            "postfix",
+            "circumfix",
+            "outfix",
+            "structural_2d",
+            "constant"
+          ]
+        },
+        "precedence_tier": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "associativity": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right",
+            "non_associative",
+            "associative",
+            "chainable",
+            "none"
+          ]
+        },
+        "bound_variable": {
+          "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+        },
+        "scope_extent": {
+          "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+        },
+        "provenance": {
+          "$ref": "common.schema.json#/$defs/Provenance"
+        }
+      }
+    },
+    "Relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rel_id",
+        "level",
+        "source_id",
+        "target_id",
+        "rel_type",
+        "algebraic_property",
+        "operational_criterion",
+        "provenance"
+      ],
+      "properties": {
+        "rel_id": {
+          "type": "string",
+          "pattern": "^rel:[a-z0-9_.-]+$"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "notation",
+            "meaning"
+          ]
+        },
+        "source_id": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "target_id": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "rel_type": {
+          "type": "string",
+          "enum": [
+            "negation",
+            "dual",
+            "inverse",
+            "converse",
+            "typographic_variant",
+            "looks_like",
+            "semantic_specialization",
+            "generalization_of",
+            "decorated_with",
+            "same_sense_different_notation"
+          ]
+        },
+        "algebraic_property": {
+          "type": "string",
+          "enum": [
+            "involution",
+            "symmetric",
+            "antisymmetric",
+            "equivalence",
+            "directed",
+            "none"
+          ]
+        },
+        "operational_criterion": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "provenance": {
+          "$ref": "common.schema.json#/$defs/Provenance"
+        }
+      }
+    },
+    "HistoryRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hist_id",
+        "target_level",
+        "target_id",
+        "tier",
+        "year",
+        "author",
+        "work",
+        "evidence_type",
+        "provenance"
+      ],
+      "properties": {
+        "hist_id": {
+          "type": "string",
+          "pattern": "^hist:[a-z0-9_.-]+$"
+        },
+        "target_level": {
+          "type": "string",
+          "enum": [
+            "notation",
+            "meaning"
+          ]
+        },
+        "target_id": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "primary_milestone",
+            "historical_lead"
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "author": {
+          "$ref": "common.schema.json#/$defs/NullableVerifiedString"
+        },
+        "work": {
+          "$ref": "common.schema.json#/$defs/NonEmptyString"
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": [
+            "manuscript",
+            "print",
+            "critical_edition",
+            "usage_attestation",
+            "secondary_lead"
+          ]
+        },
+        "provenance": {
+          "$ref": "common.schema.json#/$defs/Provenance"
+        }
+      }
+    }
+  }
+}
