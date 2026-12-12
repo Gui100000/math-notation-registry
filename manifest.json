@@ -11,13 +11,13 @@
     "notation_meanings": 5,
     "notations": 2171,
     "relations": 2,
-    "representations": 5
+    "representations": 3350
   },
   "sha256": {
     "data/core/meanings.jsonl": "664bb0d9cb48ed36636cf36257f5630388688c1616530362796dd860b0b4558d",
     "data/core/notation_meanings.jsonl": "6677b7a3c0f5ed920b9dc287986ea1f5ae5a127668a9edfeadbba0af177dc6a5",
-    "data/core/notations.jsonl": "b20d7fb6949623dcfd59ecdf25d66b23bb910e6fec5e3616907ae8658115617c",
+    "data/core/notations.jsonl": "b40d3db54a977b8546c5c08f39800756e536e650453fe90c92b17cac6d096c91",
     "data/core/relations.jsonl": "a388e94e08c25a94c6c37999d378a5f26e5733afc58fac5f1e20026a874b292a",
-    "data/core/representations.jsonl": "5c9ef72e24c57a4baf506af70305aa30fadf6bcc44510c04db59ddec0a550029"
+    "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"
   }
 }
