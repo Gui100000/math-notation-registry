@@ -1,0 +1,18 @@
+name: gen-fixtures
+on: push
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p fixtures && python3 src/build_cases.py
+      - run: |
+          if [ -n "$(git status --porcelain fixtures)" ]; then
+            git config user.name "Guido Avagliano"
+            git config user.email "guido.avagl@gmail.com"
+            git add fixtures/cases.jsonl
+            git commit -m "fixtures: generate cases.jsonl"
+            git push
+          fi
