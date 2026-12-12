@@ -45,3 +45,10 @@ lockfiles, two CI images and two sets of habits for one registry of JSON.
 assigned codepoint in the mathematical ranges; `math_variant` comes from the name and from the
 decomposition in `UnicodeData.txt`. `tex_atom_class`, senses and LaTeX representations stay
 `unknown`: they need human work. `data/core/notations.jsonl` is an input for `npm run build`.
+
+## D11 — TeX atom classes come from the unicode-math table
+`tools/generate_latex_records.mjs` reads the atom class from `unicode-math-table.tex`, and the
+LaTeX command from the same table and from `unimathsymbols.txt`. A class read from a file has
+confidence B: nobody compiled anything to get it. Every generated representation is marked
+`untested` until someone compiles it, so a broken macro cannot pass as verified. The 99
+codepoints with no command keep `tex_atom_class` as `none`.
