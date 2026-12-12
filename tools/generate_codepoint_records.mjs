@@ -33,7 +33,7 @@ async function load(file) {
 }
 
 const cpHex = (cp) => "U+" + cp.toString(16).toUpperCase().padStart(cp < 0x10000 ? 4 : 5, "0");
-const idOf = (cp) => "not:ucp:" + cpHex(cp).slice(2);
+const idOf = (cp) => "not:ucp:U" + cp.toString(16).toUpperCase().padStart(cp < 0x10000 ? 4 : 5, "0");
 const isInvisibleCategory = (gc) => ["Cc", "Cf", "Zs", "Zl", "Zp"].includes(gc);
 
 // --- ranges of the codepoints that get a card
