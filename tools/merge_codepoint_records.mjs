@@ -1,6 +1,7 @@
 // Merge the generated codepoint records into data/core/notations.jsonl.
-// The curated records stay first and unchanged; a record whose notation_id is
-// already present is dropped. New records are sorted by codepoint.
+// The curated records stay first and unchanged. A generated card is dropped when
+// a curated card already covers its codepoint. Cards written by a previous run of
+// the generator are removed first, so the merge is idempotent.
 // Usage: node tools/merge_codepoint_records.mjs [generated.jsonl] [target.jsonl]
 import fs from "node:fs";
 import { dumps } from "../src/jsonl.mjs";
@@ -9,27 +10,54 @@ const genPath = process.argv[2] ?? "data/generated.codepoints.jsonl";
 const targetPath = process.argv[3] ?? "data/core/notations.jsonl";
 
 const lines = (p) => fs.readFileSync(p, "utf8").split("\n").filter((l) => l.trim().length > 0);
-const codepointOf = (rec) => parseInt(rec.unicode.codepoints[0].slice(2), 16);
-const idOf = (rec) => rec.notation_id;
+const codepointOf = (rec) => {
+  const u = rec.unicode;
+  if (!u || u === "none" || !Array.isArray(u.codepoints) || !u.codepoints.length) return null;
+  return u.codepoints[0];
+};
 
-const existingLines = lines(targetPath);
-const existing = existingLines.map((l) => JSON.parse(l));
-const ids = new Set(existing.map(idOf));
+// A card written by tools/generate_codepoint_records.mjs always has this shape:
+// codepoint sequence, no TeX atom class, and that field marked as unknown.
+const isGeneratedCard = (rec) =>
+  rec.kind === "codepoint_sequence" &&
+  rec.syntax_classes?.tex_atom_class?.value === "none" &&
+  rec.field_status?.["syntax_classes.tex_atom_class"] === "unknown";
+
+const existingAll = lines(targetPath).map((l) => JSON.parse(l));
+const curated = existingAll.filter((rec) => !isGeneratedCard(rec));
+const curatedCodepoints = new Set(curated.map(codepointOf).filter(Boolean));
 
 const added = [];
 let skipped = 0;
 for (const line of lines(genPath)) {
   const rec = JSON.parse(line);
-  if (ids.has(idOf(rec))) {
+  const cp = codepointOf(rec);
+  if (cp !== null && curatedCodepoints.has(cp)) {
     skipped++;
     continue;
   }
-  ids.add(idOf(rec));
   added.push(rec);
 }
-added.sort((a, b) => codepointOf(a) - codepointOf(b));
+added.sort((a, b) => parseInt(codepointOf(a).slice(2), 16) - parseInt(codepointOf(b).slice(2), 16));
 
-if (added.length) {
-  fs.writeFileSync(targetPath, existingLines.join("\n") + "\n" + added.map((r) => dumps(r) + "\n").join(""), "utf8");
+const merged = [...curated, ...added];
+
+const ids = new Set();
+const cps = new Set();
+const problems = [];
+for (const rec of merged) {
+  if (ids.has(rec.notation_id)) problems.push(`duplicate notation_id ${rec.notation_id}`);
+  ids.add(rec.notation_id);
+  const cp = codepointOf(rec);
+  if (cp === null) continue;
+  if (cps.has(cp)) problems.push(`duplicate codepoint ${cp} (${rec.notation_id})`);
+  cps.add(cp);
 }
-console.log(`merge: existing ${existingLines.length}, added ${added.length}, skipped ${skipped}, total ${existingLines.length + added.length}`);
+if (problems.length) {
+  for (const p of problems) console.error("FAIL " + p);
+  console.error(`merge: ${problems.length} duplicates, nothing written`);
+  process.exit(1);
+}
+
+fs.writeFileSync(targetPath, merged.map((r) => dumps(r) + "\n").join(""), "utf8");
+console.log(`merge: curated ${curated.length}, added ${added.length}, skipped ${skipped}, total ${merged.length}`);
