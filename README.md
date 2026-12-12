@@ -9,7 +9,7 @@ Scope, v0.1: representations and senses. Subject classification is out of scope.
 
 ## Status
 
-Skeleton only. Five real records, four senses, five representations, two relations.
+Skeleton only. 2,174 notation records (five written by hand, 2,169 generated from Unicode 17.0.0), four senses, five representations, two relations.
 All tests pass. Nothing here is a finished dataset.
 
 ## Layout

@@ -39,3 +39,9 @@ The toolchain is JavaScript only, on Node 20 or later: builders, validator, CI. 
 used Python for the builders; it was replaced with `src/build_records.mjs` and
 `src/build_cases.mjs`, which produce byte-identical files. A second language would mean two
 lockfiles, two CI images and two sets of habits for one registry of JSON.
+
+## D10 — Codepoint cards are generated, not written by hand
+`tools/generate_codepoint_records.mjs` downloads the Unicode 17.0.0 files and writes one card per
+assigned codepoint in the mathematical ranges; `math_variant` comes from the name and from the
+decomposition in `UnicodeData.txt`. `tex_atom_class`, senses and LaTeX representations stay
+`unknown`: they need human work. `data/core/notations.jsonl` is an input for `npm run build`.
