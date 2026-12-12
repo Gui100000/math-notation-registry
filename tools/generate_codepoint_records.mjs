@@ -203,6 +203,7 @@ const verifiedAt = process.env.MNR_VERIFIED_AT || today;
 
 const ucdProv = { source_id: "ucd", source_version: "17.0.0", locator: "UnicodeData.txt", method: "automatic_parser", confidence: "A", verified_at: verifiedAt };
 const mcProv = { source_id: "mathclassex", source_version: "17", locator: "MathClassEx.txt", method: "automatic_parser", confidence: "A", verified_at: verifiedAt };
+const mcAbsentProv = { source_id: "mathclassex", source_version: "17", locator: "MathClassEx.txt", method: "automatic_parser", confidence: "C", verified_at: verifiedAt };
 const texProv = { source_id: "hand", source_version: "1", locator: "not filled yet", method: "manual_primary", confidence: "C", verified_at: verifiedAt };
 
 const records = [];
@@ -247,13 +248,13 @@ for (const cp of wantedCodepoints()) {
       },
       bidi: {
         bidi_class: u.bidi,
-        bidi_mirrored: mirrors.has(cp),
+        bidi_mirrored: u.mirrored === "Y",
         mirroring_glyph: mirrors.has(cp) ? cpHex(mirrors.get(cp)) : "none",
       },
     },
     structural_spec: "none",
     syntax_classes: {
-      unicode_tr25_math_class: cls ? { value: cls, provenance: mcProv } : "none",
+      unicode_tr25_math_class: { value: cls ?? "none", provenance: cls ? mcProv : mcAbsentProv },
       tex_atom_class: { value: "none", provenance: texProv },
       construct_role: "none",
       mathml_operator_dict: null,
