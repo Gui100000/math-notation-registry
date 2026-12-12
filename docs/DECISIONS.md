@@ -33,3 +33,9 @@ stable, and only for the reason that constraints become compile errors.
 
 ## D8 — D-grade records never enter the core
 `CoreConfidenceGrade` is A/B/C. Anything unverified goes to `backlog/doubts.jsonl`.
+
+## D9 — One language: JavaScript
+The toolchain is JavaScript only, on Node 20 or later: builders, validator, CI. The first draft
+used Python for the builders; it was replaced with `src/build_records.mjs` and
+`src/build_cases.mjs`, which produce byte-identical files. A second language would mean two
+lockfiles, two CI images and two sets of habits for one registry of JSON.
