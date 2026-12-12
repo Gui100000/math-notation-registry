@@ -1,0 +1,42 @@
+name: import-data
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+
+      - name: Generate the codepoint records
+        run: node tools/generate_codepoint_records.mjs --out data/generated.codepoints.jsonl
+
+      - name: Merge them into the core data
+        run: node tools/merge_codepoint_records.mjs data/generated.codepoints.jsonl
+
+      - name: Validate
+        run: npm test
+
+      - name: Commit the merged data
+        run: |
+          git config user.name "Guido Avagliano"
+          git config user.email "guido.avagl@gmail.com"
+          git add data/core/notations.jsonl tools/ .github/workflows/import-data.yml docs/DECISIONS.md README.md
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add the codepoint generator and import its 2169 records"
+            git push
+          fi
