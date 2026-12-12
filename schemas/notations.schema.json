@@ -38,7 +38,7 @@
                   "required": ["family", "style", "base_codepoint", "is_compatibility_decomposition"],
                   "properties": {
                     "family": { "type": "string", "enum": ["latin", "greek", "digit", "other"] },
-                    "style": { "type": "string", "enum": ["plain", "italic", "bold", "bold_italic", "script", "bold_script", "fraktur", "bold_fraktur", "double_struck", "sans", "bold_sans", "sans_italic", "monospace", "symbol"] },
+                    "style": { "type": "string", "enum": ["plain", "italic", "bold", "bold_italic", "script", "bold_script", "fraktur", "bold_fraktur", "double_struck", "sans", "bold_sans", "bold_sans_italic", "sans_italic", "monospace", "symbol"] },
                     "base_codepoint": { "oneOf": [{ "type": "null" }, { "const": "none" }, { "$ref": "common.schema.json#/$defs/CodepointHex" }] },
                     "is_compatibility_decomposition": { "type": "boolean" }
                   }
