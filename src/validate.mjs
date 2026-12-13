@@ -148,6 +148,33 @@ if (confusableCards !== 1266) fail(`confusables: expected 1266 cards, got ${conf
 if (confusableEntries !== 1266) fail(`confusables: expected 1266 entries, got ${confusableEntries}`);
 console.log(`ok confusables: ${confusableCards} cards, ${confusableEntries} entries`);
 
+// visual_metrics: measured on STIX Two Math by tools/generate_metrics_records.mjs
+let metricCards = 0, metricEntries = 0, glyphPresent = 0, mathVariants = 0;
+const metricShas = new Set();
+for (const n of notations) {
+  const list = n.visual_metrics;
+  if (!Array.isArray(list) || list.length === 0) continue;
+  metricCards++;
+  for (const m of list) {
+    metricEntries++;
+    if (typeof m.font_sha256 === "string") metricShas.add(m.font_sha256);
+    if (m.units_per_em !== 1000) fail(`units_per_em ${JSON.stringify(m.units_per_em)} in ${n.notation_id}`);
+    if (m.glyph_present === true) glyphPresent++;
+    if (m.glyph_present === false && m.bbox !== null) fail(`bbox is not null without a glyph in ${n.notation_id}`);
+    if (m.has_math_variants === true) mathVariants++;
+  }
+}
+if (metricShas.size !== 1) fail(`visual_metrics: expected one font_sha256, got ${metricShas.size}`);
+if (metricCards !== 2171) fail(`visual_metrics: expected 2171 cards, got ${metricCards}`);
+if (metricEntries !== 2171) fail(`visual_metrics: expected 2171 entries, got ${metricEntries}`);
+if (glyphPresent !== 2131) fail(`visual_metrics: expected 2131 cards with a glyph, got ${glyphPresent}`);
+if (mathVariants !== 97) fail(`visual_metrics: expected 97 cards with math variants, got ${mathVariants}`);
+const sum = notations.find((n) => n.notation_id === "not:ucp:U2211")?.visual_metrics?.[0]?.bbox;
+if (!sum || sum.x_min !== 62 || sum.y_min !== -248 || sum.x_max !== 861 || sum.y_max !== 782 || sum.advance_width !== 936) {
+  fail(`visual_metrics: U+2211 bbox is ${JSON.stringify(sum)}, expected 62, -248, 861, 782 with advance 936`);
+}
+console.log(`ok visual_metrics: ${metricCards} cards, ${glyphPresent} with a glyph, ${mathVariants} with math variants`);
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;
