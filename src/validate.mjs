@@ -120,6 +120,34 @@ if (mathmlCards !== 912) fail(`mathml_operator_dict: expected 912 cards, got ${m
 if (mathmlEntries !== 937) fail(`mathml_operator_dict: expected 937 form entries, got ${mathmlEntries}`);
 console.log(`ok mathml_operator_dict: ${mathmlCards} cards, ${mathmlEntries} form entries`);
 
+// confusables: UTS #39 confusables.txt, imported by
+// tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs
+const CP_HEX = /^U\+[0-9A-F]{4,6}$/;
+let confusableCards = 0, confusableEntries = 0;
+for (const n of notations) {
+  const list = n.confusables;
+  if (!Array.isArray(list) || list.length === 0) continue;
+  confusableCards++;
+  const seen = new Set();
+  for (const c of list) {
+    confusableEntries++;
+    if (c.category !== "uts39_confusable") fail(`confusable category ${JSON.stringify(c.category)} in ${n.notation_id}`);
+    if (!Array.isArray(c.target_codepoints) || c.target_codepoints.length === 0) {
+      fail(`confusable without target codepoints in ${n.notation_id}`);
+    } else {
+      for (const cp of c.target_codepoints) {
+        if (typeof cp !== "string" || !CP_HEX.test(cp)) fail(`confusable target ${JSON.stringify(cp)} in ${n.notation_id}`);
+      }
+    }
+    const key = JSON.stringify([c.target_codepoints, c.category]);
+    if (seen.has(key)) fail(`duplicate identical confusable in ${n.notation_id}`);
+    seen.add(key);
+  }
+}
+if (confusableCards !== 1266) fail(`confusables: expected 1266 cards, got ${confusableCards}`);
+if (confusableEntries !== 1266) fail(`confusables: expected 1266 entries, got ${confusableEntries}`);
+console.log(`ok confusables: ${confusableCards} cards, ${confusableEntries} entries`);
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;
