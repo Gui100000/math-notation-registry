@@ -87,6 +87,39 @@ for (const n of notations) {
   }
 }
 
+// mathml_operator_dict: Appendix C of MathML 3, imported by
+// tools/generate_mathml_records.mjs and merged by tools/merge_mathml_records.mjs
+const MATHML_FORMS = new Set(["prefix", "infix", "postfix"]);
+const MATHML_PROPERTIES = new Set([
+  "stretchy", "symmetric", "largeop", "movablelimits", "fence", "separator",
+  "accent", "accentunder", "maxsize", "minsize",
+]);
+let mathmlCards = 0, mathmlEntries = 0;
+for (const n of notations) {
+  const dict = n.syntax_classes?.mathml_operator_dict;
+  if (dict === null || dict === undefined || dict === "none") continue;
+  if (!Array.isArray(dict) || dict.length === 0) {
+    fail(`mathml_operator_dict is not a non-empty array in ${n.notation_id}`);
+    continue;
+  }
+  mathmlCards++;
+  for (const form of dict) {
+    mathmlEntries++;
+    if (!MATHML_FORMS.has(form.form)) fail(`mathml form ${JSON.stringify(form.form)} in ${n.notation_id}`);
+    for (const key of ["lspace_em", "rspace_em"]) {
+      const v = form[key];
+      if (typeof v !== "number" || !(v >= 0 && v <= 0.389)) fail(`mathml ${key} ${JSON.stringify(v)} in ${n.notation_id}`);
+    }
+    if (!Array.isArray(form.properties)) fail(`mathml properties is not an array in ${n.notation_id}`);
+    else for (const p of form.properties) {
+      if (!MATHML_PROPERTIES.has(p)) fail(`mathml property ${JSON.stringify(p)} in ${n.notation_id}`);
+    }
+  }
+}
+if (mathmlCards !== 912) fail(`mathml_operator_dict: expected 912 cards, got ${mathmlCards}`);
+if (mathmlEntries !== 937) fail(`mathml_operator_dict: expected 937 form entries, got ${mathmlEntries}`);
+console.log(`ok mathml_operator_dict: ${mathmlCards} cards, ${mathmlEntries} form entries`);
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;
