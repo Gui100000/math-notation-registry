@@ -62,3 +62,12 @@ not a compilation, so nobody built a MathML document to test the values. In the 
 value of 5 becomes 0.2778 em. `linebreakstyle=after` is dropped because the schema does not allow
 it. The 1257 cards without a dictionary are letters and mathematical alphabets, which are not
 operators.
+
+## D13 — Confusables come from UTS #39, source direction only
+`tools/generate_confusables_records.mjs` reads `confusables.txt` from the Unicode security data and
+writes one confusable for each card that appears as a source in the table. We take only the source
+direction: the inverse rows are derivable from the data we keep. The version comes from the
+`# Version:` header, 18.0.0 at the time of writing. Confidence is B: a parser on a table.
+`https://www.unicode.org/Public/security/17.0.0/confusables.txt` returns 404, because the security
+data did not get a 17.0.0 directory; the tool tries `latest` first and falls back to 16.0.0.
+The 905 cards without a confusable are not in the table as sources.

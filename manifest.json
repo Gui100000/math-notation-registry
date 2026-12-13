@@ -7,6 +7,7 @@
     "code": "MIT"
   },
   "counts": {
+    "confusables": 1266,
     "mathml_operator_dict": 912,
     "meanings": 4,
     "notation_meanings": 5,
@@ -17,7 +18,7 @@
   "sha256": {
     "data/core/meanings.jsonl": "664bb0d9cb48ed36636cf36257f5630388688c1616530362796dd860b0b4558d",
     "data/core/notation_meanings.jsonl": "6677b7a3c0f5ed920b9dc287986ea1f5ae5a127668a9edfeadbba0af177dc6a5",
-    "data/core/notations.jsonl": "431737125829bcdb4d82bba582dba66a109fe82926f36daf14ac233373b48655",
+    "data/core/notations.jsonl": "552471a7ad0147e1107cc8120ad6cc9382b6c620a4a0199514935a0f05d36457",
     "data/core/relations.jsonl": "a388e94e08c25a94c6c37999d378a5f26e5733afc58fac5f1e20026a874b292a",
     "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"
   }
