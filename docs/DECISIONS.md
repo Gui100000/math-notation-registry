@@ -79,5 +79,9 @@ and the MATH variant coverages. The method is `font_inspection` and the confiden
 these are direct measurements of the file, not an interpretation of it. The font `sha256` is pinned
 in the tool: if Google Fonts publishes a new file, the tool stops instead of writing different
 numbers. 40 cards have no glyph in this font (archaic Greek letters and a few arrows); they keep
-`glyph_present: false` and `bbox: null`, with no made-up values. A second font for those 40 is
-later work.
+`glyph_present: false` and `bbox: null`, with no made-up values. Two fallback fonts close those 40:
+Noto Sans Math 3.000 and Noto Sans 2.015, each used only for the cards where STIX has no glyph.
+The Noto Sans file is the variable font (`[wdth,wght]`), read by `opentype.js` at the default
+coordinates. Neither fallback has a `MATH` table, so their `has_math_variants` is `null` and not
+`false`: the value is unknown, not negative. After this extension every card has at least one
+measurement.
