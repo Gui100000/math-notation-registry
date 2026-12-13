@@ -37,6 +37,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "nothing to commit"
           else
-            git commit -m "Add the font metrics generator and import visual metrics for 2171 cards"
+            git commit -m "Measure the remaining 40 glyphs with two fallback fonts"
             git push
           fi
