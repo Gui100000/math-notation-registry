@@ -52,3 +52,13 @@ LaTeX command from the same table and from `unimathsymbols.txt`. A class read fr
 confidence B: nobody compiled anything to get it. Every generated representation is marked
 `untested` until someone compiles it, so a broken macro cannot pass as verified. The 99
 codepoints with no command keep `tex_atom_class` as `none`.
+
+## D12 — The MathML operator dictionary comes from Appendix C of MathML 3
+`tools/generate_mathml_records.mjs` reads table C.4 of the Appendix C of MathML 3 (2nd Edition,
+W3C Recommendation 2014-04-10) and writes one array entry for each form of the operator, ordered
+`prefix`, `infix`, `postfix` and then by `priority`. Confidence is B: this is a parser on a table,
+not a compilation, so nobody built a MathML document to test the values. In the table `lspace` and
+`rspace` are indices of named spaces (note C.3), each `n/18` em; the registry stores em, so a table
+value of 5 becomes 0.2778 em. `linebreakstyle=after` is dropped because the schema does not allow
+it. The 1257 cards without a dictionary are letters and mathematical alphabets, which are not
+operators.
