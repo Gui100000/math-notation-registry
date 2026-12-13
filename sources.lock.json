@@ -1,0 +1,26 @@
+{
+  "locked_at": "2026-12-12",
+  "sources": [
+    {
+      "id": "ucd",
+      "version": "17.0.0",
+      "url": "https://www.unicode.org/Public/UCD/latest/ucd/UnicodeData.txt",
+      "sha256": "0736451de439ae7baf1425136617da495e09ee5afbe6e394374db7009ea08950",
+      "locator_note": "UnicodeData.txt"
+    },
+    {
+      "id": "mathclassex",
+      "version": "15",
+      "url": "https://www.unicode.org/Public/math/revision-15/MathClassEx-15.txt",
+      "sha256": "5a9719c813a5344e272ae587fce6fcbe91213583d60e2ea8a1b4e74d572c820c",
+      "locator_note": "repertoire of Unicode 9.0"
+    },
+    {
+      "id": "ucd_version_probe",
+      "version": "17.0.0",
+      "url": "https://www.unicode.org/Public/UCD/latest/ucd/DerivedCoreProperties.txt",
+      "sha256": null,
+      "locator_note": "header states Unicode 17.0.0; not yet pinned"
+    }
+  ]
+}

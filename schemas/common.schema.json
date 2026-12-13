@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-notation-registry.org/schemas/common.schema.json",
+  "title": "Common Types and Provenance Primitives",
+  "$defs": {
+    "SchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "NonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "IsoDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "ConfidenceGrade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "description": "A=official file or deterministic test; B=two independent sources; C=one authoritative cited source; D=draft/unverified (forbidden in core)."
+    },
+    "CoreConfidenceGrade": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "ExtractionMethod": {
+      "type": "string",
+      "enum": [
+        "automatic_parser",
+        "compiler_test",
+        "font_inspection",
+        "manual_primary",
+        "manual_cross_check",
+        "llm_verified_quote"
+      ]
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_version",
+        "locator",
+        "method",
+        "confidence",
+        "verified_at"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "source_version": {
+          "$ref": "#/$defs/NonEmptyString"
+        },
+        "locator": {
+          "$ref": "#/$defs/NonEmptyString",
+          "description": "Verifiable locator: line, section, page, JSON key, commit SHA."
+        },
+        "method": {
+          "$ref": "#/$defs/ExtractionMethod"
+        },
+        "confidence": {
+          "$ref": "#/$defs/CoreConfidenceGrade"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "reviewer": {
+          "$ref": "#/$defs/NonEmptyString"
+        }
+      }
+    },
+    "NullableVerifiedString": {
+      "description": "null = unknown/unverified; 'none' = verified absent; any other non-empty string = value present.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "const": "none"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "const": "none"
+          }
+        }
+      ]
+    },
+    "CodepointHex": {
+      "type": "string",
+      "pattern": "^U\\+[0-9A-F]{4,6}$"
+    },
+    "UnicodeMathClass": {
+      "type": "string",
+      "enum": [
+        "N",
+        "A",
+        "B",
+        "C",
+        "D",
+        "F",
+        "G",
+        "O",
+        "L",
+        "P",
+        "R",
+        "S",
+        "U",
+        "V",
+        "X",
+        "none"
+      ],
+      "description": "UTR #25 Table 5.1 classes: N normal, A alphabetic, B binary, C closing, D diacritic, F fence, G glyph part, O opening, L large n-ary, P punctuation, R relational, S space, U unary, V vary, X special/compatibility."
+    },
+    "TexAtomClass": {
+      "type": "string",
+      "enum": [
+        "mathord",
+        "mathop",
+        "mathbin",
+        "mathrel",
+        "mathopen",
+        "mathclose",
+        "mathpunct",
+        "mathinner",
+        "none"
+      ],
+      "description": "TeX atom classes only. Construct roles live in ConstructionRole."
+    },
+    "ConstructionRole": {
+      "type": "string",
+      "enum": [
+        "accent",
+        "radical",
+        "over",
+        "under",
+        "fence",
+        "largeop",
+        "none"
+      ]
+    },
+    "MathMLOperatorForm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "lspace_em",
+        "rspace_em",
+        "properties",
+        "provenance"
+      ],
+      "properties": {
+        "form": {
+          "type": "string",
+          "enum": [
+            "prefix",
+            "infix",
+            "postfix"
+          ]
+        },
+        "lspace_em": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rspace_em": {
+          "type": "number",
+          "minimum": 0
+        },
+        "properties": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "stretchy",
+              "symmetric",
+              "largeop",
+              "movablelimits",
+              "fence",
+              "separator",
+              "accent",
+              "accentunder",
+              "maxsize",
+              "minsize"
+            ]
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      }
+    },
+    "FieldStatus": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "partial",
+        "disputed",
+        "unknown",
+        "verified_absent",
+        "not_applicable"
+      ]
+    },
+    "FieldName": {
+      "type": "string",
+      "enum": [
+        "unicode",
+        "structural_spec",
+        "syntax_classes.unicode_tr25_math_class",
+        "syntax_classes.tex_atom_class",
+        "syntax_classes.mathml_operator_dict",
+        "confusables",
+        "visual_metrics",
+        "senses",
+        "relations",
+        "speech",
+        "history"
+      ]
+    },
+    "Lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "superseded_by"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deprecated",
+            "draft"
+          ]
+        },
+        "superseded_by": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/NonEmptyString"
+            }
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/NonEmptyString"
+        }
+      }
+    }
+  }
+}

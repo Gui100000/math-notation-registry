@@ -1,0 +1,58 @@
+# math-notation-registry (skeleton, v0.1.0)
+
+A registry of mathematical notation for machines and humans: the identity card of a symbol.
+Each record says what the glyph is, which codepoints it uses, how it is written in LaTeX and
+MathML, which senses it can carry, which relations it has to other symbols, and where every
+value comes from.
+
+Scope, v0.1: representations and senses. Subject classification is out of scope.
+
+## Status
+
+Skeleton only. 2,171 notation records (five written by hand, 2,166 generated from Unicode 17.0.0), four senses, 3,350 representations, two relations.
+912 of the cards carry the MathML operator dictionary, with 937 form entries.
+1,266 of the cards have a UTS #39 confusable; 905 have none.
+All 2,171 cards have visual metrics: STIX Two Math 2.12 b168a covers 2,131 of them, and Noto Sans Math 3.000 and Noto Sans 2.015 cover the other 40.
+All tests pass. Nothing here is a finished dataset.
+
+## Layout
+
+```
+schemas/    JSON Schema Draft 2020-12 (common, notations, relational-entities)
+data/core/  JSONL, the source of truth (CC0)
+fixtures/   cases.jsonl: 15 records that must validate, 10 that must not
+src/        build_records.mjs, build_cases.mjs, jsonl.mjs, validate.mjs
+docs/       ID-POLICY.md, DECISIONS.md
+manifest.json      counts and sha256 of every data file
+sources.lock.json  pinned upstream versions and hashes
+```
+
+## Run
+
+```
+npm install
+npm run build   # regenerates data/core/*.jsonl and fixtures/cases.jsonl
+npm test        # validates every record against the schemas
+```
+
+The whole toolchain is JavaScript, on Node 20 or later. There is no Python step.
+
+`npm test` validates every record, checks referential integrity, and runs the fixture cases
+(positive must pass, negative must fail).
+
+## How a record is built
+
+A notation is a glyph or a codepoint sequence. A meaning is a sense in a context.
+A link says which notation can carry which sense, with what arity and fixity.
+A relation connects two notations (negation, variant, look-alike) or two meanings.
+Every field carries its provenance: source, version, locator, method and confidence.
+
+## What the tests already caught
+
+- `oneOf` with `{"const": "none"}` and a general string branch: "none" matched both,
+  so every nullable field was invalid. Fixed by excluding "none" from the string branch.
+- `=` is UTR #25 class **R** (relational), not N. Checked against MathClassEx-15.
+
+## Licence
+
+Data: CC0-1.0. Code: MIT. See THIRD_PARTY_NOTICES.md.

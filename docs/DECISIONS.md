@@ -1,0 +1,91 @@
+# Decisions (ADR, short form)
+
+## D1 — Indices on the written form, never on the normalized one
+NFC turns `>` + U+0338 into U+226F `≯`. Normalizing before indexing merges two notations.
+We store the codepoints as written and keep normalization as a derived, non-destructive field.
+
+## D2 — Invisible operators are first-class
+U+2061..U+2064 have no glyph and carry syntax. `kind: "invisible_operator"`, `visible: false`,
+`literal: "none"`.
+
+## D3 — Class is a default, use-dependence is explicit
+`unicode_tr25_math_class` is the default class of the glyph. `use_dependent: true` marks the
+glyphs whose class changes with use (`:`, `!`, `|`). Per-use class belongs to the link to a
+meaning, not to the glyph.
+
+## D4 — No subject classification in the core
+MSC2020 was in the first draft and is now out of scope. A symbol does not belong to a subject
+class: it appears in one. Measuring that costs a corpus and gives a weak statistic, and it
+would be the least objective field in the registry. If it comes back, it comes back as a
+separate layer, with paper counts and confidence.
+
+## D5 — Letters have a base
+Mathematical alphanumerics carry `math_variant` (family, style, base codepoint). Without it
+the registry cannot say that 𝐀, 𝐴, 𝔸 and A are the same letter.
+
+## D6 — One source, many exports
+JSONL is the truth. SQLite, Parquet, RDF and graphs are generated. Nobody edits an export.
+
+## D7 — Language of the core: Python for ETL, TypeScript for validation now, Rust later if needed
+`fontTools` has no rival for font work, and the model will change many times. The validator is
+30 lines of Node and runs in a second. A Rust validator is justified only when the model is
+stable, and only for the reason that constraints become compile errors.
+
+## D8 — D-grade records never enter the core
+`CoreConfidenceGrade` is A/B/C. Anything unverified goes to `backlog/doubts.jsonl`.
+
+## D9 — One language: JavaScript
+The toolchain is JavaScript only, on Node 20 or later: builders, validator, CI. The first draft
+used Python for the builders; it was replaced with `src/build_records.mjs` and
+`src/build_cases.mjs`, which produce byte-identical files. A second language would mean two
+lockfiles, two CI images and two sets of habits for one registry of JSON.
+
+## D10 — Codepoint cards are generated, not written by hand
+`tools/generate_codepoint_records.mjs` downloads the Unicode 17.0.0 files and writes one card per
+assigned codepoint in the mathematical ranges; `math_variant` comes from the name and from the
+decomposition in `UnicodeData.txt`. `tex_atom_class`, senses and LaTeX representations stay
+`unknown`: they need human work. `data/core/notations.jsonl` is an input for `npm run build`.
+
+## D11 — TeX atom classes come from the unicode-math table
+`tools/generate_latex_records.mjs` reads the atom class from `unicode-math-table.tex`, and the
+LaTeX command from the same table and from `unimathsymbols.txt`. A class read from a file has
+confidence B: nobody compiled anything to get it. Every generated representation is marked
+`untested` until someone compiles it, so a broken macro cannot pass as verified. The 99
+codepoints with no command keep `tex_atom_class` as `none`.
+
+## D12 — The MathML operator dictionary comes from Appendix C of MathML 3
+`tools/generate_mathml_records.mjs` reads table C.4 of the Appendix C of MathML 3 (2nd Edition,
+W3C Recommendation 2014-04-10) and writes one array entry for each form of the operator, ordered
+`prefix`, `infix`, `postfix` and then by `priority`. Confidence is B: this is a parser on a table,
+not a compilation, so nobody built a MathML document to test the values. In the table `lspace` and
+`rspace` are indices of named spaces (note C.3), each `n/18` em; the registry stores em, so a table
+value of 5 becomes 0.2778 em. `linebreakstyle=after` is dropped because the schema does not allow
+it. The 1257 cards without a dictionary are letters and mathematical alphabets, which are not
+operators.
+
+## D13 — Confusables come from UTS #39, source direction only
+`tools/generate_confusables_records.mjs` reads `confusables.txt` from the Unicode security data and
+writes one confusable for each card that appears as a source in the table. We take only the source
+direction: the inverse rows are derivable from the data we keep. The version comes from the
+`# Version:` header, 18.0.0 at the time of writing. Confidence is B: a parser on a table.
+`https://www.unicode.org/Public/security/17.0.0/confusables.txt` returns 404, because the security
+data did not get a 17.0.0 directory; the tool tries `latest` first and falls back to 16.0.0.
+The 905 cards without a confusable are not in the table as sources.
+
+## D14 — Visual metrics are measured on STIX Two Math
+`tools/generate_metrics_records.mjs` downloads STIX Two Math 2.12 b168a from Google Fonts (licence
+OFL), parses it with `opentype.js`, and measures each glyph: bounding box, advance width, presence,
+and the MATH variant coverages. The method is `font_inspection` and the confidence is A, because
+these are direct measurements of the file, not an interpretation of it. The font `sha256` is pinned
+in the tool: if Google Fonts publishes a new file, the tool stops instead of writing different
+numbers. 40 cards have no glyph in this font (archaic Greek letters and a few arrows); they keep
+`glyph_present: false` and `bbox: null`, with no made-up values. Two fallback fonts close those 40:
+Noto Sans Math 3.000 and Noto Sans 2.015, each used only for the cards where STIX has no glyph.
+The Noto Sans file is the variable font (`[wdth,wght]`), read by `opentype.js` at the default
+coordinates. Neither fallback has a `MATH` table, so their `has_math_variants` is `null` and not
+`false`: the value is unknown, not negative. After this extension every card has at least one
+measurement.
+
+## D15 — The history is one commit
+On 2026-12-13 the history was squashed into one commit. The earlier history is in the tag
+`pre-squash`.

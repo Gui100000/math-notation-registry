@@ -1,0 +1,20 @@
+{
+  "name": "math-notation-registry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node src/build_records.mjs && node src/build_cases.mjs",
+    "test": "node src/validate.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "opentype.js": "^2.0.2"
+  }
+}

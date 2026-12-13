@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://math-notation-registry.org/schemas/notations.schema.json",
+  "title": "Notation Entity",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["notation_id", "schema_version", "kind", "display_label", "unicode", "structural_spec", "syntax_classes", "confusables", "visual_metrics", "field_status", "lifecycle", "provenance"],
+  "properties": {
+    "notation_id": { "type": "string", "pattern": "^not:[a-z0-9_]+:[A-Za-z0-9_+-]+$" },
+    "schema_version": { "$ref": "common.schema.json#/$defs/SchemaVersion" },
+    "kind": {
+      "type": "string",
+      "enum": ["codepoint_sequence", "text_operator", "paired_delimiter", "structural_2d", "invisible_operator", "function_name"]
+    },
+    "display_label": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+    "unicode": {
+      "oneOf": [
+        { "type": "null" },
+        { "const": "none" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["codepoints", "literal", "visible", "names", "block", "general_category", "is_math_property", "math_variant", "variation_selector", "normalization", "bidi"],
+          "properties": {
+            "codepoints": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/CodepointHex" } },
+            "literal": { "$ref": "common.schema.json#/$defs/NullableVerifiedString" },
+            "visible": { "type": "boolean", "description": "false for zero-width operators such as U+2062" },
+            "names": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/NonEmptyString" } },
+            "block": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+            "general_category": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Z][a-z]$" } },
+            "is_math_property": { "type": ["boolean", "null"] },
+            "math_variant": {
+              "oneOf": [
+                { "type": "null" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["family", "style", "base_codepoint", "is_compatibility_decomposition"],
+                  "properties": {
+                    "family": { "type": "string", "enum": ["latin", "greek", "digit", "other"] },
+                    "style": { "type": "string", "enum": ["plain", "italic", "bold", "bold_italic", "script", "bold_script", "fraktur", "bold_fraktur", "double_struck", "sans", "bold_sans", "bold_sans_italic", "sans_italic", "monospace", "symbol"] },
+                    "base_codepoint": { "oneOf": [{ "type": "null" }, { "const": "none" }, { "$ref": "common.schema.json#/$defs/CodepointHex" }] },
+                    "is_compatibility_decomposition": { "type": "boolean" }
+                  }
+                }
+              ]
+            },
+            "variation_selector": {
+              "oneOf": [
+                { "type": "null" },
+                { "const": "none" },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["selector_codepoint", "standardized_description"],
+                  "properties": {
+                    "selector_codepoint": { "$ref": "common.schema.json#/$defs/CodepointHex" },
+                    "standardized_description": { "$ref": "common.schema.json#/$defs/NonEmptyString" }
+                  }
+                }
+              ]
+            },
+            "normalization": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["nfc_codepoints", "nfd_codepoints", "nfkc_codepoints", "nfkc_is_lossy"],
+              "properties": {
+                "nfc_codepoints": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CodepointHex" } },
+                "nfd_codepoints": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CodepointHex" } },
+                "nfkc_codepoints": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/CodepointHex" } },
+                "nfkc_is_lossy": { "type": "boolean" }
+              }
+            },
+            "bidi": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["bidi_class", "bidi_mirrored", "mirroring_glyph"],
+              "properties": {
+                "bidi_class": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+                "bidi_mirrored": { "type": "boolean" },
+                "mirroring_glyph": { "oneOf": [{ "type": "null" }, { "const": "none" }, { "$ref": "common.schema.json#/$defs/CodepointHex" }] }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "structural_spec": {
+      "oneOf": [
+        { "const": "none" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout_kind", "slots"],
+          "properties": {
+            "layout_kind": { "type": "string", "enum": ["paired_fence", "fraction", "radical", "script_sub_sup", "accent_over_under", "matrix_table", "big_operator_limits", "function_application"] },
+            "open_codepoint": { "oneOf": [{ "type": "null" }, { "const": "none" }, { "$ref": "common.schema.json#/$defs/CodepointHex" }] },
+            "close_codepoint": { "oneOf": [{ "type": "null" }, { "const": "none" }, { "$ref": "common.schema.json#/$defs/CodepointHex" }] },
+            "self_closing": { "type": "boolean", "description": "true when the same glyph opens and closes, e.g. |x|" },
+            "slots": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "required", "position"],
+                "properties": {
+                  "name": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+                  "required": { "type": "boolean" },
+                  "position": { "type": "string", "enum": ["inside", "numerator", "denominator", "radicand", "index", "base", "superscript", "subscript", "over", "under", "limits", "argument"] }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "syntax_classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unicode_tr25_math_class", "tex_atom_class", "mathml_operator_dict", "use_dependent"],
+      "properties": {
+        "unicode_tr25_math_class": {
+          "oneOf": [
+            { "type": "null" },
+            { "const": "none" },
+            { "type": "object", "additionalProperties": false, "required": ["value", "provenance"],
+              "properties": { "value": { "$ref": "common.schema.json#/$defs/UnicodeMathClass" }, "provenance": { "$ref": "common.schema.json#/$defs/Provenance" } } }
+          ]
+        },
+        "tex_atom_class": {
+          "oneOf": [
+            { "type": "null" },
+            { "const": "none" },
+            { "type": "object", "additionalProperties": false, "required": ["value", "provenance"],
+              "properties": { "value": { "$ref": "common.schema.json#/$defs/TexAtomClass" }, "provenance": { "$ref": "common.schema.json#/$defs/Provenance" } } }
+          ]
+        },
+        "construct_role": { "$ref": "common.schema.json#/$defs/ConstructionRole" },
+        "mathml_operator_dict": {
+          "oneOf": [
+            { "type": "null" },
+            { "const": "none" },
+            { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/MathMLOperatorForm" } }
+          ]
+        },
+        "use_dependent": { "type": "boolean", "description": "true when the default class does not hold in all uses (e.g. ':' as punctuation vs relation)" }
+      }
+    },
+    "confusables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target_codepoints", "category", "provenance"],
+        "properties": {
+          "target_codepoints": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/CodepointHex" } },
+          "category": { "type": "string", "enum": ["uts39_confusable", "math_typographic_pitfall", "ocr_homoglyph", "same_glyph_different_class"] },
+          "note": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+          "provenance": { "$ref": "common.schema.json#/$defs/Provenance" }
+        }
+      }
+    },
+    "visual_metrics": {
+      "description": "null until measured on a declared font, size and method.",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["font_name", "font_version", "font_sha256", "units_per_em", "glyph_present", "bbox", "has_math_variants", "provenance"],
+            "properties": {
+              "font_name": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+              "font_version": { "$ref": "common.schema.json#/$defs/NonEmptyString" },
+              "font_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "units_per_em": { "type": "integer", "minimum": 1 },
+              "glyph_present": { "type": "boolean" },
+              "bbox": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false,
+                  "required": ["x_min", "y_min", "x_max", "y_max", "advance_width"],
+                  "properties": { "x_min": { "type": "number" }, "y_min": { "type": "number" }, "x_max": { "type": "number" }, "y_max": { "type": "number" }, "advance_width": { "type": "number" } } }] },
+              "has_math_variants": { "type": ["boolean", "null"] },
+              "provenance": { "$ref": "common.schema.json#/$defs/Provenance" }
+            } } }
+      ]
+    },
+    "field_status": { "type": "object", "additionalProperties": { "$ref": "common.schema.json#/$defs/FieldStatus" } },
+    "lifecycle": { "$ref": "common.schema.json#/$defs/Lifecycle" },
+    "provenance": { "$ref": "common.schema.json#/$defs/Provenance" }
+  }
+}

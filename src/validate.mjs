@@ -1,0 +1,208 @@
+import Ajv2020 from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import fs from "node:fs";
+
+const S = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+addFormats(ajv);
+for (const f of ["common", "notations", "relational-entities"]) {
+  ajv.addSchema(S(`schemas/${f}.schema.json`));
+}
+const vNotation = ajv.getSchema("https://math-notation-registry.org/schemas/notations.schema.json");
+const vRel = ajv.getSchema("https://math-notation-registry.org/schemas/relational-entities.schema.json");
+if (!vNotation || !vRel) throw new Error("schemas not compiled");
+
+const readJsonl = (p) => fs.readFileSync(p, "utf8").trim().split("\n").filter(Boolean).map((l, i) => {
+  try { return JSON.parse(l); } catch (e) { throw new Error(`${p}:${i + 1} invalid JSON: ${e.message}`); }
+});
+
+let fails = 0;
+const fail = (m) => { fails++; console.log("FAIL " + m); };
+
+const notations = readJsonl("data/core/notations.jsonl");
+const meanings = readJsonl("data/core/meanings.jsonl");
+const links = readJsonl("data/core/notation_meanings.jsonl");
+const reps = readJsonl("data/core/representations.jsonl");
+const rels = readJsonl("data/core/relations.jsonl");
+
+const checks = [["notations.jsonl", notations, vNotation], ["meanings.jsonl", meanings, vRel],
+  ["notation_meanings.jsonl", links, vRel], ["representations.jsonl", reps, vRel], ["relations.jsonl", rels, vRel]];
+
+for (const [file, rows, validate] of checks) {
+  rows.forEach((r, i) => {
+    if (!validate(r)) fail(`${file}[${i + 1}] ${JSON.stringify(validate.errors?.[0]?.instancePath || "")} ${validate.errors?.[0]?.message}`);
+  });
+  console.log(`ok ${file}: ${rows.length} records schema-valid`);
+}
+
+// duplicates and referential integrity
+const ids = new Set(), dupes = new Set();
+for (const n of notations) { if (ids.has(n.notation_id)) dupes.add(n.notation_id); ids.add(n.notation_id); }
+if (dupes.size) fail("duplicate notation_id: " + [...dupes].join(", "));
+const seenCodepoints = new Map();
+for (const n of notations) {
+  const u = n.unicode;
+  if (!u || u === "none" || !Array.isArray(u.codepoints) || !u.codepoints.length) continue;
+  const cp = u.codepoints[0];
+  if (seenCodepoints.has(cp)) fail(`duplicate codepoint ${cp}: ${seenCodepoints.get(cp)} and ${n.notation_id}`);
+  else seenCodepoints.set(cp, n.notation_id);
+}
+const mids = new Set(meanings.map((m) => m.meaning_id));
+for (const l of links) {
+  if (!ids.has(l.notation_id)) fail(`link points to unknown notation ${l.notation_id}`);
+  if (!mids.has(l.meaning_id)) fail(`link points to unknown meaning ${l.meaning_id}`);
+}
+for (const r of reps) if (!ids.has(r.notation_id)) fail(`representation points to unknown notation ${r.notation_id}`);
+for (const r of rels) {
+  const pool = r.level === "notation" ? ids : mids;
+  if (!pool.has(r.source_id)) fail(`relation source unknown ${r.source_id}`);
+  if (!pool.has(r.target_id)) fail(`relation target unknown ${r.target_id}`);
+}
+console.log(`ok referential integrity: ${ids.size} notations, ${mids.size} meanings`);
+
+// bidi_mirrored: boolean, and equal to field 10 of UnicodeData.txt for these codepoints
+const expectedMirrored = {
+  "U+2201": true,  // 2201;COMPLEMENT;Sm;0;ON;;;;;Y;;;;;
+  "U+2202": true,  // 2202;PARTIAL DIFFERENTIAL;Sm;0;ON;;;;;Y;;;;;
+  "U+2203": true,  // 2203;THERE EXISTS;Sm;0;ON;;;;;Y;;;;;
+  "U+2212": false, // 2212;MINUS SIGN;Sm;0;ES;;;;;N;;;;;
+  "U+2260": true,  // 2260;NOT EQUAL TO;Sm;0;ON;003D 0338;;;;Y;;;;;
+};
+for (const n of notations) {
+  const u = n.unicode;
+  if (!u || u === "none" || typeof u !== "object") continue;
+  if (typeof u.bidi?.bidi_mirrored !== "boolean") fail(`bidi_mirrored is not a boolean in ${n.notation_id}`);
+}
+for (const [cp, expected] of Object.entries(expectedMirrored)) {
+  const rec = notations.find((n) => n.unicode && n.unicode !== "none" && n.unicode.codepoints?.[0] === cp);
+  if (!rec) fail(`no record for ${cp}`);
+  else if (rec.unicode.bidi.bidi_mirrored !== expected) fail(`bidi_mirrored for ${cp}: expected ${expected}, got ${rec.unicode.bidi.bidi_mirrored}`);
+}
+
+// unicode_tr25_math_class: always an object with value and provenance
+for (const n of notations) {
+  const c = n.syntax_classes?.unicode_tr25_math_class;
+  if (typeof c !== "object" || c === null || !("value" in c) || typeof c.provenance !== "object" || c.provenance === null) {
+    fail(`unicode_tr25_math_class is not an object with value and provenance in ${n.notation_id}`);
+  }
+}
+
+// mathml_operator_dict: Appendix C of MathML 3, imported by
+// tools/generate_mathml_records.mjs and merged by tools/merge_mathml_records.mjs
+const MATHML_FORMS = new Set(["prefix", "infix", "postfix"]);
+const MATHML_PROPERTIES = new Set([
+  "stretchy", "symmetric", "largeop", "movablelimits", "fence", "separator",
+  "accent", "accentunder", "maxsize", "minsize",
+]);
+let mathmlCards = 0, mathmlEntries = 0;
+for (const n of notations) {
+  const dict = n.syntax_classes?.mathml_operator_dict;
+  if (dict === null || dict === undefined || dict === "none") continue;
+  if (!Array.isArray(dict) || dict.length === 0) {
+    fail(`mathml_operator_dict is not a non-empty array in ${n.notation_id}`);
+    continue;
+  }
+  mathmlCards++;
+  for (const form of dict) {
+    mathmlEntries++;
+    if (!MATHML_FORMS.has(form.form)) fail(`mathml form ${JSON.stringify(form.form)} in ${n.notation_id}`);
+    for (const key of ["lspace_em", "rspace_em"]) {
+      const v = form[key];
+      if (typeof v !== "number" || !(v >= 0 && v <= 0.389)) fail(`mathml ${key} ${JSON.stringify(v)} in ${n.notation_id}`);
+    }
+    if (!Array.isArray(form.properties)) fail(`mathml properties is not an array in ${n.notation_id}`);
+    else for (const p of form.properties) {
+      if (!MATHML_PROPERTIES.has(p)) fail(`mathml property ${JSON.stringify(p)} in ${n.notation_id}`);
+    }
+  }
+}
+if (mathmlCards !== 912) fail(`mathml_operator_dict: expected 912 cards, got ${mathmlCards}`);
+if (mathmlEntries !== 937) fail(`mathml_operator_dict: expected 937 form entries, got ${mathmlEntries}`);
+console.log(`ok mathml_operator_dict: ${mathmlCards} cards, ${mathmlEntries} form entries`);
+
+// confusables: UTS #39 confusables.txt, imported by
+// tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs
+const CP_HEX = /^U\+[0-9A-F]{4,6}$/;
+let confusableCards = 0, confusableEntries = 0;
+for (const n of notations) {
+  const list = n.confusables;
+  if (!Array.isArray(list) || list.length === 0) continue;
+  confusableCards++;
+  const seen = new Set();
+  for (const c of list) {
+    confusableEntries++;
+    if (c.category !== "uts39_confusable") fail(`confusable category ${JSON.stringify(c.category)} in ${n.notation_id}`);
+    if (!Array.isArray(c.target_codepoints) || c.target_codepoints.length === 0) {
+      fail(`confusable without target codepoints in ${n.notation_id}`);
+    } else {
+      for (const cp of c.target_codepoints) {
+        if (typeof cp !== "string" || !CP_HEX.test(cp)) fail(`confusable target ${JSON.stringify(cp)} in ${n.notation_id}`);
+      }
+    }
+    const key = JSON.stringify([c.target_codepoints, c.category]);
+    if (seen.has(key)) fail(`duplicate identical confusable in ${n.notation_id}`);
+    seen.add(key);
+  }
+}
+if (confusableCards !== 1266) fail(`confusables: expected 1266 cards, got ${confusableCards}`);
+if (confusableEntries !== 1266) fail(`confusables: expected 1266 entries, got ${confusableEntries}`);
+console.log(`ok confusables: ${confusableCards} cards, ${confusableEntries} entries`);
+
+// visual_metrics: STIX Two Math plus two fallbacks, by tools/generate_metrics_records.mjs
+let metricCards = 0, metricEntries = 0, glyphPresent = 0, mathVariants = 0, twoEntries = 0, uncovered = 0;
+const shasByFont = new Map();
+for (const n of notations) {
+  const list = n.visual_metrics;
+  if (!Array.isArray(list) || list.length === 0) continue;
+  metricCards++;
+  if (list.length === 2) twoEntries++;
+  if (list.length > 2) fail(`visual_metrics has ${list.length} entries in ${n.notation_id}`);
+  if (list.every((m) => m.glyph_present === false)) uncovered++;
+  for (const m of list) {
+    metricEntries++;
+    if (m.units_per_em !== 1000) fail(`units_per_em ${JSON.stringify(m.units_per_em)} in ${n.notation_id}`);
+    if (typeof m.font_sha256 === "string") {
+      if (!shasByFont.has(m.font_name)) shasByFont.set(m.font_name, new Set());
+      shasByFont.get(m.font_name).add(m.font_sha256);
+    }
+    if (m.glyph_present === true) glyphPresent++;
+    if (m.glyph_present === false && m.bbox !== null) fail(`bbox is not null without a glyph in ${n.notation_id}`);
+    if (m.has_math_variants === true) mathVariants++;
+  }
+}
+if (shasByFont.size !== 3) fail(`visual_metrics: expected 3 fonts, got ${[...shasByFont.keys()].join(", ")}`);
+for (const [name, set] of shasByFont) if (set.size !== 1) fail(`visual_metrics: more than one sha256 for ${name}`);
+if (metricCards !== 2171) fail(`visual_metrics: expected 2171 cards, got ${metricCards}`);
+if (metricEntries !== 2211) fail(`visual_metrics: expected 2211 entries, got ${metricEntries}`);
+if (twoEntries !== 40) fail(`visual_metrics: expected 40 cards with two entries, got ${twoEntries}`);
+if (uncovered !== 0) fail(`visual_metrics: ${uncovered} cards with no glyph in any font`);
+if (glyphPresent !== 2171) fail(`visual_metrics: expected a glyph for 2171 cards, got ${glyphPresent}`);
+if (mathVariants !== 97) fail(`visual_metrics: expected 97 cards with math variants, got ${mathVariants}`);
+const entriesOf = (name) => notations.reduce((a, n) => a + (n.visual_metrics ?? []).filter((m) => m.font_name === name).length, 0);
+if (entriesOf("Noto Sans") !== 28) fail(`visual_metrics: expected 28 Noto Sans entries, got ${entriesOf("Noto Sans")}`);
+if (entriesOf("Noto Sans Math") !== 12) fail(`visual_metrics: expected 12 Noto Sans Math entries, got ${entriesOf("Noto Sans Math")}`);
+const bboxIn = (id, name) => notations.find((n) => n.notation_id === id)?.visual_metrics?.find((m) => m.font_name === name)?.bbox;
+const checkBbox = (id, name, b, advance) => {
+  const got = bboxIn(id, name);
+  if (!got || got.x_min !== b[0] || got.y_min !== b[1] || got.x_max !== b[2] || got.y_max !== b[3] || got.advance_width !== advance) {
+    fail(`visual_metrics: ${id} in ${name} is ${JSON.stringify(got)}, expected ${b.join(", ")} with advance ${advance}`);
+  }
+};
+checkBbox("not:ucp:U2211", "STIX Two Math", [62, -248, 861, 782], 936);
+checkBbox("not:ucp:U0370", "Noto Sans", [97, 0, 398, 714], 443);
+checkBbox("not:ucp:U21EB", "Noto Sans Math", [51, -117, 611, 683], 662);
+console.log(`ok visual_metrics: ${metricCards} cards, ${metricEntries} entries, ${mathVariants} with math variants`);
+
+// fixtures: positive must validate, negative must fail
+const cases = readJsonl("fixtures/cases.jsonl");
+let pos = 0, neg = 0;
+for (const c of cases) {
+  const validate = c.schema === "notations" ? vNotation : vRel;
+  const got = validate(c.data);
+  if (got === c.valid) { c.valid ? pos++ : neg++; }
+  else fail(`fixture ${c.name}: expected valid=${c.valid}, got ${got} (${validate.errors?.[0]?.message || "no error"})`);
+}
+console.log(`ok fixtures: ${pos}/${cases.filter((c) => c.valid).length} positive accepted, ${neg}/${cases.filter((c) => !c.valid).length} negative rejected`);
+
+console.log(fails === 0 ? "\nRESULT: PASS" : `\nRESULT: FAIL (${fails})`);
+process.exit(fails === 0 ? 0 : 1);
