@@ -71,3 +71,13 @@ direction: the inverse rows are derivable from the data we keep. The version com
 `https://www.unicode.org/Public/security/17.0.0/confusables.txt` returns 404, because the security
 data did not get a 17.0.0 directory; the tool tries `latest` first and falls back to 16.0.0.
 The 905 cards without a confusable are not in the table as sources.
+
+## D14 — Visual metrics are measured on STIX Two Math
+`tools/generate_metrics_records.mjs` downloads STIX Two Math 2.12 b168a from Google Fonts (licence
+OFL), parses it with `opentype.js`, and measures each glyph: bounding box, advance width, presence,
+and the MATH variant coverages. The method is `font_inspection` and the confidence is A, because
+these are direct measurements of the file, not an interpretation of it. The font `sha256` is pinned
+in the tool: if Google Fonts publishes a new file, the tool stops instead of writing different
+numbers. 40 cards have no glyph in this font (archaic Greek letters and a few arrows); they keep
+`glyph_present: false` and `bbox: null`, with no made-up values. A second font for those 40 is
+later work.

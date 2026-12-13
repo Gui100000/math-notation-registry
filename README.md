@@ -12,6 +12,7 @@ Scope, v0.1: representations and senses. Subject classification is out of scope.
 Skeleton only. 2,171 notation records (five written by hand, 2,166 generated from Unicode 17.0.0), four senses, 3,350 representations, two relations.
 912 of the cards carry the MathML operator dictionary, with 937 form entries.
 1,266 of the cards have a UTS #39 confusable; 905 have none.
+All 2,171 cards have visual metrics from STIX Two Math 2.12 b168a; 2,131 of them have a glyph.
 All tests pass. Nothing here is a finished dataset.
 
 ## Layout
