@@ -108,3 +108,32 @@ is C: one cited source plus a documented rule. The counts are 912 cards from the
 variadic positions. A binding operator such as `∀` is recorded as `prefix` and `unary`: the bound
 variable belongs to the sense, not to the glyph. `npm test` re-derives the pairing and fails if a
 fixity list and its arity list disagree.
+
+## D17 — Construct role and structural spec are derived from the card, never written by hand
+`tools/derive_structure.mjs` fills `syntax_classes.construct_role` and `structural_spec`. The role is
+one of `fence`, `largeop`, `accent`, `radical` or `none`, and it says what part the glyph plays in a
+two-dimensional construction, not what it means as an operator. A root is a radical by its Unicode
+name (`SQUARE ROOT`, `CUBE ROOT`, `RADICAL`); any other card takes the first keyword the operator
+dictionary of D12 gives it, in this order: `fence`, `largeop`, `accent`. A glyph may carry two
+keywords, so the order decides: a bracket stays a fence even when it also stretches. A card the
+dictionary lists without a structural keyword, and a card with a TeX atom class but no dictionary
+row, are `none`, and its `structural_spec` is `none` with status `verified_absent`: the glyph builds
+no construction. The 97 cards without a dictionary row and without an atom class stay `unknown`.
+The spec records the slots of the construction: a fence has one slot `content` inside; a large
+operator has its operand plus an optional lower and upper limit, which sit under and over for
+`∑` and to the subscript and superscript sides for the integrals; an accent has a base and an accent
+over it; a root has the radicand and an optional index. For a fence the open and close codepoints
+come from BidiMirroring, and the Unicode name decides which side is which (`LEFT` or `OPEN` against
+`RIGHT` or `CLOSE`); a glyph that mirrors itself, such as `⦀`, is `self_closing` and is its own
+open and close. Nothing here is written by hand. Counts: 41 fences, 47 large operators, 139
+accents, 3 radicals, 1,941 verified absent, 97 unknown.
+
+## D18 — A styled letter is a typographic variant of its base, and nothing else
+`tools/derive_relations.mjs` writes one `typographic_variant` relation for every card whose
+`unicode.math_variant` names a base codepoint that is itself a card: 292 relations. The relation is
+symmetric, and its operational criterion is the Unicode name of the styled glyph, which is the name
+of the base letter preceded by the style. The 704 cards whose base codepoint is outside the
+repertoire, mostly the plain ASCII letters, get no relation: a relation to something the registry
+does not hold would point outside the data. Nothing is inferred beyond that: a look-alike pair from
+UTS #39 stays a confusable and does not become a relation, because looking the same is not the same
+sense.

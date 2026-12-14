@@ -254,6 +254,79 @@ checkBbox("not:ucp:U0370", "Noto Sans", [97, 0, 398, 714], 443);
 checkBbox("not:ucp:U21EB", "Noto Sans Math", [51, -117, 611, 683], 662);
 console.log(`ok visual_metrics: ${metricCards} cards, ${metricEntries} entries, ${mathVariants} with math variants`);
 
+// construct role and structural spec: derived by tools/derive_structure.mjs (D17)
+const ROLES = new Set(["accent", "radical", "over", "under", "fence", "largeop", "none"]);
+const SPEC_KINDS = new Set(["paired_fence", "fraction", "radical", "script_sub_sup", "accent_over_under", "matrix_table", "big_operator_limits", "function_application"]);
+const SLOT_POSITIONS = new Set(["inside", "numerator", "denominator", "radicand", "index", "base", "superscript", "subscript", "over", "under", "limits", "argument"]);
+const roleTally = new Map();
+const specTally = new Map();
+const statusTally = new Map();
+let closedFenceOk = 0;
+for (const n of notations) {
+  const role = n.syntax_classes.construct_role;
+  if (!ROLES.has(role)) fail(`${n.notation_id}: construct_role ${JSON.stringify(role)}`);
+  roleTally.set(role, (roleTally.get(role) || 0) + 1);
+  const spec = n.structural_spec;
+  const kind = spec === "none" ? "none" : spec && spec.layout_kind;
+  if (spec !== "none") {
+    if (!spec || !SPEC_KINDS.has(spec.layout_kind)) fail(`${n.notation_id}: structural_spec kind ${JSON.stringify(kind)}`);
+    else {
+      specTally.set(spec.layout_kind, (specTally.get(spec.layout_kind) || 0) + 1);
+      if (!Array.isArray(spec.slots) || spec.slots.length === 0) fail(`${n.notation_id}: structural_spec without slots`);
+      for (const slot of spec.slots) {
+        if (typeof slot.name !== "string" || !slot.name) fail(`${n.notation_id}: slot without a name`);
+        if (typeof slot.required !== "boolean") fail(`${n.notation_id}: slot ${slot.name} without required`);
+        if (!SLOT_POSITIONS.has(slot.position)) fail(`${n.notation_id}: slot position ${JSON.stringify(slot.position)}`);
+      }
+      if (typeof spec.self_closing !== "boolean") fail(`${n.notation_id}: self_closing is not a boolean`);
+      if (spec.layout_kind === "paired_fence") {
+        if (spec.self_closing) {
+          if (spec.open_codepoint !== n.unicode.codepoints[0] || spec.close_codepoint !== n.unicode.codepoints[0]) {
+            fail(`${n.notation_id}: self-closing fence is not its own open and close`);
+          }
+        } else if (!ids.has("not:ucp:" + String(spec.open_codepoint).replace("U+", "U")) || !ids.has("not:ucp:" + String(spec.close_codepoint).replace("U+", "U"))) {
+          fail(`${n.notation_id}: fence pair ${spec.open_codepoint}/${spec.close_codepoint} points outside the registry`);
+        } else if (spec.open_codepoint !== n.unicode.codepoints[0] && spec.close_codepoint !== n.unicode.codepoints[0]) {
+          fail(`${n.notation_id}: fence pair ${spec.open_codepoint}/${spec.close_codepoint} does not include the card`);
+        } else closedFenceOk++;
+      }
+    }
+  } else {
+    specTally.set("none", (specTally.get("none") || 0) + 1);
+    if (role !== "none") fail(`${n.notation_id}: role ${role} without a structural spec`);
+  }
+  if (role === "fence" && kind !== "paired_fence") fail(`${n.notation_id}: fence without a paired_fence spec`);
+  if (role === "largeop" && kind !== "big_operator_limits") fail(`${n.notation_id}: largeop without a big_operator_limits spec`);
+  if (role === "accent" && kind !== "accent_over_under") fail(`${n.notation_id}: accent without an accent_over_under spec`);
+  if (role === "radical" && kind !== "radical") fail(`${n.notation_id}: radical without a radical spec`);
+  const status = n.field_status["syntax_classes.construct_role"];
+  statusTally.set(status, (statusTally.get(status) || 0) + 1);
+}
+const wantRoles = { none: 1941, accent: 139, largeop: 47, fence: 41, radical: 3 };
+for (const [role, count] of Object.entries(wantRoles)) {
+  if ((roleTally.get(role) || 0) !== count) fail(`construct_role ${role}: expected ${count}, got ${roleTally.get(role) || 0}`);
+}
+const wantSpecs = { none: 1941, accent_over_under: 139, big_operator_limits: 47, paired_fence: 41, radical: 3 };
+for (const [kind, count] of Object.entries(wantSpecs)) {
+  if ((specTally.get(kind) || 0) !== count) fail(`structural_spec ${kind}: expected ${count}, got ${specTally.get(kind) || 0}`);
+}
+if ((statusTally.get("verified") || 0) !== 2074) fail(`construct_role: expected 2074 verified cards, got ${statusTally.get("verified") || 0}`);
+if ((statusTally.get("unknown") || 0) !== 97) fail(`construct_role: expected 97 unknown cards, got ${statusTally.get("unknown") || 0}`);
+if (closedFenceOk !== 40) fail(`structural_spec: expected 40 matched fence pairs, got ${closedFenceOk}`);
+console.log(`ok structure: 41 fences, 47 large operators, 139 accents, 3 radicals, 1941 none; 40 matched pairs, 1 mirrored by itself`);
+
+// relations: typographic variants are derived by tools/derive_relations.mjs (D18)
+const relTypes = new Map();
+for (const r of rels) relTypes.set(r.rel_type, (relTypes.get(r.rel_type) || 0) + 1);
+if (rels.length !== 294) fail(`relations: expected 294 records, got ${relations.length}`);
+if ((relTypes.get("typographic_variant") || 0) !== 292) fail(`relations: expected 292 typographic variants, got ${relTypes.get("typographic_variant") || 0}`);
+for (const r of rels) {
+  if (r.rel_type !== "typographic_variant") continue;
+  if (r.algebraic_property !== "symmetric") fail(`${r.rel_id}: a typographic variant is not recorded as symmetric`);
+  if (!r.rel_id.startsWith("rel:typo.")) fail(`${r.rel_id}: typographic variant with an unexpected id`);
+}
+console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants`);
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;

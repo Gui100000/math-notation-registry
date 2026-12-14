@@ -257,6 +257,7 @@
         "syntax_classes.tex_atom_class",
         "syntax_classes.fixity",
         "syntax_classes.arity",
+        "syntax_classes.construct_role",
         "syntax_classes.mathml_operator_dict",
         "confusables",
         "visual_metrics",

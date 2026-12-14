@@ -9,10 +9,14 @@ Scope, v0.1: representations and senses. Subject classification is out of scope.
 
 ## Status
 
-Skeleton only. 2,171 notation records (five written by hand, 2,166 generated from Unicode 17.0.0), four senses, 3,350 representations, two relations.
+Skeleton only. 2,171 notation records (five written by hand, 2,166 generated from Unicode 17.0.0), four senses, 3,350 representations, 294 relations.
 912 of the cards carry the MathML operator dictionary, with 937 form entries.
 Every card says where its operator sits (fixity) and how many arguments it takes (arity): 912 from the
 dictionary, 30 from the atom class, 1,132 that are not operators, 97 with no settled position.
+Every card says what part it plays in a two-dimensional construction (construct role) and, where it
+builds one, how the pieces fit (structural spec): 41 fences, 47 large operators, 139 accents and 3
+radicals have a spec, and 1,941 cards are verified to have none; 97 have no settled answer.
+292 relations say that a styled letter is the same letter in another typographic style.
 1,266 of the cards have a UTS #39 confusable; 905 have none.
 All 2,171 cards have visual metrics: STIX Two Math 2.12 b168a covers 2,131 of them, and Noto Sans Math 3.000 and Noto Sans 2.015 cover the other 40.
 All tests pass. Nothing here is a finished dataset.
