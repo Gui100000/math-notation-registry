@@ -41,7 +41,8 @@
         "font_inspection",
         "manual_primary",
         "manual_cross_check",
-        "llm_verified_quote"
+        "llm_verified_quote",
+        "rule_inference"
       ]
     },
     "Provenance": {
@@ -202,6 +203,40 @@
         }
       }
     },
+    "OperatorForm": {
+      "type": "string",
+      "enum": [
+        "prefix",
+        "infix",
+        "postfix"
+      ],
+      "description": "Syntactic position: where the arguments of the operator sit."
+    },
+    "OperatorArity": {
+      "type": "string",
+      "enum": [
+        "unary",
+        "binary",
+        "variadic"
+      ],
+      "description": "Number of arguments: one, two, or a variable number (a body, or a list of operands)."
+    },
+    "ArityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "arity"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/OperatorForm"
+        },
+        "arity": {
+          "$ref": "#/$defs/OperatorArity"
+        }
+      }
+    },
     "FieldStatus": {
       "type": "string",
       "enum": [
@@ -220,6 +255,8 @@
         "structural_spec",
         "syntax_classes.unicode_tr25_math_class",
         "syntax_classes.tex_atom_class",
+        "syntax_classes.fixity",
+        "syntax_classes.arity",
         "syntax_classes.mathml_operator_dict",
         "confusables",
         "visual_metrics",

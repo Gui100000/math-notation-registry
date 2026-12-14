@@ -89,3 +89,22 @@ measurement.
 ## D15 — The history is one commit
 On 2026-12-13 the history was squashed into one commit. The earlier history is in the tag
 `pre-squash`.
+
+## D16 — Fixity and arity are derived from the card, never written by hand
+`tools/derive_syntax_classes.mjs` fills `syntax_classes.fixity` and `syntax_classes.arity` from the
+data already in the card. Fixity is the set of syntactic positions the symbol can take, `prefix`,
+`infix` or `postfix`, in this order; it comes from the operator dictionary of D12, which is the only
+source in the registry that states the position of a symbol. Arity is the number of arguments in
+each of those positions: `infix` takes `binary`, `postfix` takes `unary`, and `prefix` takes `unary`
+unless the symbol is a large n-ary operator (UTR #25 class L, or a dictionary row with `largeop`),
+which takes `variadic`. `√`, `∛` and `∜` are class L because they grow, but they take one radicand,
+so they stay `unary`. Where there is no dictionary row two rules still settle the card: `mathrel`
+and `mathbin` are `infix` and `binary`, `mathop` is `prefix`, and `mathord` is not an operator at
+all, so fixity and arity are `none`, which means verified absent. Fences and cards without an atom
+class keep `null`: the position is not settled and the registry says so instead of guessing. The
+method is `rule_inference`, added to `ExtractionMethod` for fields of this kind, and the confidence
+is C: one cited source plus a documented rule. The counts are 912 cards from the dictionary
+(confidence B), 30 from the atom class, 1132 that are not operators and 97 unknown, with 53
+variadic positions. A binding operator such as `∀` is recorded as `prefix` and `unary`: the bound
+variable belongs to the sense, not to the glyph. `npm test` re-derives the pairing and fails if a
+fixity list and its arity list disagree.

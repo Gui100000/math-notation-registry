@@ -1,7 +1,7 @@
 {
   "name": "math-notation-registry",
   "schema_version": "0.1.0",
-  "generated_at": "2026-12-13",
+  "generated_at": "2026-12-14",
   "licenses": {
     "data": "CC0-1.0",
     "code": "MIT"
@@ -20,7 +20,7 @@
   "sha256": {
     "data/core/meanings.jsonl": "664bb0d9cb48ed36636cf36257f5630388688c1616530362796dd860b0b4558d",
     "data/core/notation_meanings.jsonl": "6677b7a3c0f5ed920b9dc287986ea1f5ae5a127668a9edfeadbba0af177dc6a5",
-    "data/core/notations.jsonl": "74306f5c3a9f787b32a1646ed849d17dfe445a8a8c0116b70f1e4d8bc5f23a0f",
+    "data/core/notations.jsonl": "bb0da255dec5d024f97e8b5b24add1fc7cd3628d20b420938ec95fcd2b309be3",
     "data/core/relations.jsonl": "a388e94e08c25a94c6c37999d378a5f26e5733afc58fac5f1e20026a874b292a",
     "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"
   }

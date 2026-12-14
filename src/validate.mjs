@@ -120,6 +120,67 @@ if (mathmlCards !== 912) fail(`mathml_operator_dict: expected 912 cards, got ${m
 if (mathmlEntries !== 937) fail(`mathml_operator_dict: expected 937 form entries, got ${mathmlEntries}`);
 console.log(`ok mathml_operator_dict: ${mathmlCards} cards, ${mathmlEntries} form entries`);
 
+// fixity and arity: derived by tools/derive_syntax_classes.mjs (D16)
+const FIXITY_FORMS = ["prefix", "infix", "postfix"];
+const ARITY_VALUES = new Set(["unary", "binary", "variadic"]);
+let fixityDict = 0, fixityRule = 0, fixityNone = 0, fixityNull = 0, variadic = 0;
+for (const n of notations) {
+  const sc = n.syntax_classes;
+  if (!sc || !("fixity" in sc) || !("arity" in sc)) {
+    fail(`${n.notation_id}: fixity or arity is missing`);
+    continue;
+  }
+  const fix = sc.fixity, ar = sc.arity;
+  const hasDict = Array.isArray(sc.mathml_operator_dict) && sc.mathml_operator_dict.length > 0;
+  if (fix === null) {
+    fixityNull++;
+    if (ar !== null) fail(`${n.notation_id}: arity is set while fixity is null`);
+    if (hasDict) fail(`${n.notation_id}: fixity is null but the operator dictionary is present`);
+    continue;
+  }
+  if (fix === "none") {
+    fixityNone++;
+    if (ar !== "none") fail(`${n.notation_id}: arity should be "none" when fixity is "none"`);
+    if (hasDict) fail(`${n.notation_id}: fixity is "none" but the operator dictionary is present`);
+    if (sc.tex_atom_class?.value !== "mathord") fail(`${n.notation_id}: fixity is "none" but the atom class is ${JSON.stringify(sc.tex_atom_class?.value)}`);
+    continue;
+  }
+  if (typeof fix !== "object" || !Array.isArray(fix.value) || fix.value.length === 0) {
+    fail(`${n.notation_id}: fixity is not an object with a non-empty value array`);
+    continue;
+  }
+  const forms = fix.value;
+  for (const f of forms) if (!FIXITY_FORMS.includes(f)) fail(`${n.notation_id}: fixity form ${JSON.stringify(f)}`);
+  if (new Set(forms).size !== forms.length) fail(`${n.notation_id}: repeated fixity form`);
+  if (typeof ar !== "object" || !Array.isArray(ar.value)) {
+    fail(`${n.notation_id}: arity is not an object with a value array`);
+    continue;
+  }
+  if (ar.value.length !== forms.length) fail(`${n.notation_id}: ${forms.length} fixity forms but ${ar.value.length} arity entries`);
+  forms.forEach((f, i) => {
+    const e = ar.value[i];
+    if (!e || e.form !== f) fail(`${n.notation_id}: arity entry ${i} is not form ${f}`);
+    else {
+      if (!ARITY_VALUES.has(e.arity)) fail(`${n.notation_id}: arity value ${JSON.stringify(e.arity)}`);
+      if (e.arity === "variadic" && e.form !== "prefix") fail(`${n.notation_id}: variadic arity outside a prefix form`);
+      if (e.arity === "variadic") variadic++;
+    }
+  });
+  if (hasDict) {
+    fixityDict++;
+    const dictForms = [...new Set(sc.mathml_operator_dict.map((f) => f.form))];
+    if (JSON.stringify(dictForms) !== JSON.stringify(forms)) fail(`${n.notation_id}: fixity ${JSON.stringify(forms)} does not match the dictionary ${JSON.stringify(dictForms)}`);
+  } else {
+    fixityRule++;
+  }
+}
+if (fixityDict !== 912) fail(`fixity: expected 912 cards from the dictionary, got ${fixityDict}`);
+if (fixityRule !== 30) fail(`fixity: expected 30 cards from the atom class, got ${fixityRule}`);
+if (fixityNone !== 1132) fail(`fixity: expected 1132 cards that are not operators, got ${fixityNone}`);
+if (fixityNull !== 97) fail(`fixity: expected 97 cards with no settled position, got ${fixityNull}`);
+if (variadic !== 53) fail(`arity: expected 53 variadic positions, got ${variadic}`);
+console.log(`ok fixity: ${fixityDict} from the dictionary, ${fixityRule} from the atom class, ${fixityNone} not operators, ${fixityNull} unknown; ${variadic} variadic`);
+
 // confusables: UTS #39 confusables.txt, imported by
 // tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs
 const CP_HEX = /^U\+[0-9A-F]{4,6}$/;

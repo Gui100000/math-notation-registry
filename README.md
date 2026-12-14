@@ -11,6 +11,8 @@ Scope, v0.1: representations and senses. Subject classification is out of scope.
 
 Skeleton only. 2,171 notation records (five written by hand, 2,166 generated from Unicode 17.0.0), four senses, 3,350 representations, two relations.
 912 of the cards carry the MathML operator dictionary, with 937 form entries.
+Every card says where its operator sits (fixity) and how many arguments it takes (arity): 912 from the
+dictionary, 30 from the atom class, 1,132 that are not operators, 97 with no settled position.
 1,266 of the cards have a UTS #39 confusable; 905 have none.
 All 2,171 cards have visual metrics: STIX Two Math 2.12 b168a covers 2,131 of them, and Noto Sans Math 3.000 and Noto Sans 2.015 cover the other 40.
 All tests pass. Nothing here is a finished dataset.
@@ -20,7 +22,7 @@ All tests pass. Nothing here is a finished dataset.
 ```
 schemas/    JSON Schema Draft 2020-12 (common, notations, relational-entities)
 data/core/  JSONL, the source of truth (CC0)
-fixtures/   cases.jsonl: 15 records that must validate, 10 that must not
+fixtures/   cases.jsonl: 15 records that must validate, 12 that must not
 src/        build_records.mjs, build_cases.mjs, jsonl.mjs, validate.mjs
 docs/       ID-POLICY.md, DECISIONS.md
 manifest.json      counts and sha256 of every data file
