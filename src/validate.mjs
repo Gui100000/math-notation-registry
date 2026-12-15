@@ -143,7 +143,11 @@ for (const n of notations) {
     fixityNone++;
     if (ar !== "none") fail(`${n.notation_id}: arity should be "none" when fixity is "none"`);
     if (hasDict) fail(`${n.notation_id}: fixity is "none" but the operator dictionary is present`);
-    if (sc.tex_atom_class?.value !== "mathord") fail(`${n.notation_id}: fixity is "none" but the atom class is ${JSON.stringify(sc.tex_atom_class?.value)}`);
+    // Either the atom class says ordinary, or the TR#25 table does not list the character
+    // at all: both mean the card is not an operator (D24).
+    const atomNone = sc.tex_atom_class?.value === "mathord";
+    const tr25None = sc.unicode_tr25_math_class?.value === "none" && sc.construct_role !== "fence";
+    if (!atomNone && !tr25None) fail(`${n.notation_id}: fixity is "none" but the atom class is ${JSON.stringify(sc.tex_atom_class?.value)} and the TR#25 class is ${JSON.stringify(sc.unicode_tr25_math_class?.value)}`);
     continue;
   }
   if (typeof fix !== "object" || !Array.isArray(fix.value) || fix.value.length === 0) {
@@ -177,8 +181,8 @@ for (const n of notations) {
 }
 if (fixityDict !== 933) fail(`fixity: expected 933 cards from the dictionary, got ${fixityDict}`);
 if (fixityRule !== 30) fail(`fixity: expected 30 cards from the atom class, got ${fixityRule}`);
-if (fixityNone !== 1132) fail(`fixity: expected 1132 cards that are not operators, got ${fixityNone}`);
-if (fixityNull !== 97) fail(`fixity: expected 97 cards with no settled position, got ${fixityNull}`);
+if (fixityNone !== 1213) fail(`fixity: expected 1213 cards that are not operators, got ${fixityNone}`);
+if (fixityNull !== 16) fail(`fixity: expected 16 cards with no settled position, got ${fixityNull}`);
 if (variadic !== 53) fail(`arity: expected 53 variadic positions, got ${variadic}`);
 console.log(`ok fixity: ${fixityDict} from the dictionary, ${fixityRule} from the atom class, ${fixityNone} not operators, ${fixityNull} unknown; ${variadic} variadic`);
 
@@ -225,13 +229,13 @@ for (const n of notations) {
   });
   precTally.set(prec.value.map((e) => `${e.form}/${e.class}`).join("+"), 1 + (precTally.get(prec.value.map((e) => `${e.form}/${e.class}`).join("+")) || 0));
 }
-const wantPrec = { none: 1180, "infix/relational": 580, "infix/multiplicative": 63, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 8, "prefix/unary+infix/additive": 3, "prefix/unary+infix/additive+postfix/postfix": 2, "infix/exponent+postfix/postfix": 1, "infix/application": 1, unknown: 236 };
+const wantPrec = { none: 1261, "infix/relational": 580, "infix/multiplicative": 63, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 8, "prefix/unary+infix/additive": 3, "prefix/unary+infix/additive+postfix/postfix": 2, "infix/exponent+postfix/postfix": 1, "infix/application": 1, unknown: 155 };
 for (const [k, count] of Object.entries(wantPrec)) {
   if ((precTally.get(k) || 0) !== count) fail(`precedence ${k}: expected ${count}, got ${precTally.get(k) || 0}`);
 }
-if ((precStatus.get("verified") || 0) !== 1956) fail(`precedence: expected 1956 verified cards, got ${precStatus.get("verified") || 0}`);
-if ((precStatus.get("unknown") || 0) !== 236) fail(`precedence: expected 236 unknown cards, got ${precStatus.get("unknown") || 0}`);
-console.log("ok precedence: 580 relational, 51 additive, 63 multiplicative, 53 large operators, 17 unary, 8 postfix, 1 application; 1180 none; 236 unknown");
+if ((precStatus.get("verified") || 0) !== 2037) fail(`precedence: expected 2037 verified cards, got ${precStatus.get("verified") || 0}`);
+if ((precStatus.get("unknown") || 0) !== 155) fail(`precedence: expected 155 unknown cards, got ${precStatus.get("unknown") || 0}`);
+console.log("ok precedence: 580 relational, 51 additive, 63 multiplicative, 53 large operators, 17 unary, 8 postfix, 1 application; 1261 none; 155 unknown");
 
 // confusables: UTS #39 confusables.txt, imported by
 // tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs

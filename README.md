@@ -13,12 +13,12 @@ Skeleton only. 2,192 notation records (five written by hand, 2,187 generated fro
 The records cover the Unicode math blocks from U+0370 up and the 21 Basic Latin characters a formula is typed with (`+ < > * / ^ _ ~ ! ( ) [ ] { } , ; : % |`).
 933 of the cards carry the MathML operator dictionary, with 985 form entries.
 Every card says where its operator sits (fixity) and how many arguments it takes (arity): 933 from the
-dictionary, 30 from the atom class, 1,132 that are not operators, 97 with no settled position.
+dictionary, 30 from the atom class, 1,213 that are not operators, 16 with no settled position.
 Every card that is an operator also carries the binding strength of each position (precedence) and how
 a chain of the same operator groups (associativity), stated as a convention: 739 cards carry a
 precedence by form (580 relational, 56 with an additive form, 63 multiplicative, 53 large operators,
-19 with a unary form, 11 postfix, 1 exponent, 1 function application), 1,180 cards are verified to
-have none (not operators or fences), and 236 are unknown (97 with no settled position, 139 symbols
+19 with a unary form, 11 postfix, 1 exponent, 1 function application), 1,261 cards are verified to
+have none (not operators or fences), and 155 are unknown (16 with no settled position, 139 symbols
 with no conventional precedence).
 Every card says what part it plays in a two-dimensional construction (construct role) and, where it
 builds one, how the pieces fit (structural spec): 48 fences, 47 large operators, 142 accents and 3

@@ -281,3 +281,23 @@ Counts after D23: 580 cards carry the relational class in an infix form (543 bef
 1,956 cards have a verified precedence, 236 remain unknown (273 before), of which 97
 have no settled fixity at all. The provenance of a form settled this way carries the rule
 name `relation_from_tr25_class` with the same `rule_inference` method and confidence C.
+
+## D24 — A character outside the TR#25 table is not an operator
+
+`tools/derive_syntax_classes.mjs` settles fixity from the MathML dictionary, then from the
+TeX atom class, and leaves everything else `null`. That left 81 cards unknown that need no
+doubt: their `unicode_tr25_math_class` is `none`, which means the Unicode math table does
+not list the character at all, and the atom class is `none` as well. These are letters such
+as GREEK CAPITAL LETTER HETA, numerals and signs like GREEK TONOS: they are not operators,
+so a position does not exist for them.
+
+The tool now gives such a card `fixity: "none"` and `arity: "none"` with status `verified`
+under rule `not_in_tr25_table_is_not_operator`, and `tools/derive_precedence.mjs` then
+records precedence `none` for it through the rule already in D19. Fences are excluded: a
+bracket has a position, and it comes from its pair, not from this rule.
+
+Counts after D24: 933 cards take fixity from the dictionary, 30 from the atom class, 1,213
+are not operators, 16 are unknown (down from 97). Precedence: 1,261 cards verified to have
+none, 2,037 carry it by form, 155 remain unknown (down from 236), of which 16 have no
+settled fixity and 139 are operators whose name settles no family and that the TR#25 table
+marks ordinary or binary, so no level may be inferred for them.

@@ -91,6 +91,12 @@ const derive = (card) => {
       status: "verified",
     };
   }
+  // A character the TR#25 math table does not list is not a math operator: it has no
+  // position to settle, so the card says "none" instead of staying unknown (D24).
+  // Fences are left out: a bracket has a position, and it comes from the pair, not from here.
+  if (mark === "none" && sc.construct_role !== "fence") {
+    return { fixity: "none", arity: "none", status: "verified" };
+  }
   // fences and cards with no atom class: the position is not settled, and we say so
   return { fixity: null, arity: null, status: "unknown" };
 };
