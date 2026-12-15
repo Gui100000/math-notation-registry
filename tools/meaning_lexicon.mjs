@@ -47,7 +47,7 @@ export const MEANINGS = [
   { id: "ctx:set.intersection", name: "intersection", definition: "A intersection B is the set of all elements that belong to both A and B.", links: [{ n: "not:ucp:U2229" }, { n: "not:ucp:U22C2" }] },
   { id: "ctx:set.empty_set", name: "empty set", definition: "The set that has no elements.", links: [{ n: "not:ucp:U2205", fixity: "constant", arity: "0-ary" }] },
   { id: "ctx:set.set_difference", name: "set difference", definition: "A set minus B is the set of elements of A that are not elements of B.", links: [{ n: "not:ucp:U2216" }] },
-  { id: "ctx:set.disjoint_union", name: "disjoint union", definition: "A disjoint union B is the union of two sets kept apart by a label on each element.", links: [{ n: "not:ucp:U2294" }] },
+  { id: "ctx:set.disjoint_union", name: "disjoint union", definition: "A disjoint union B is the union of two sets kept apart by a label on each element.", links: [{ n: "not:ucp:U2294" }, { n: "not:ucp:U228E" }] },
   { id: "ctx:set.symmetric_difference", name: "symmetric difference", definition: "A symmetric difference B is the set of elements that belong to exactly one of A and B.", links: [{ n: "not:ucp:U2295", marker: "secondary" }] },
 
   // Order and relations
@@ -68,7 +68,7 @@ export const MEANINGS = [
   { id: "ctx:order.succeeds_or_equal", name: "succeeds or equal", definition: "a succeeds b or is equal to b in a preorder on a set.", links: [{ n: "not:ucp:U227D" }, { n: "not:ucp:U2AB0" }] },
 
   // Geometry
-  { id: "ctx:geometry.perpendicular", name: "perpendicular", definition: "Two lines, planes or vectors are perpendicular when they meet at a right angle or have zero inner product.", links: [{ n: "not:ucp:U27C2" }] },
+  { id: "ctx:geometry.perpendicular", name: "perpendicular", definition: "Two lines, planes or vectors are perpendicular when they meet at a right angle or have zero inner product.", links: [{ n: "not:ucp:U27C2" }, { n: "not:ucp:U22A5", marker: "secondary" }] },
   { id: "ctx:geometry.degree", name: "degree", definition: "A unit of angle equal to one three-hundred-and-sixtieth of a turn; written after the number it measures.", links: [{ n: "not:ucp:U00B0" }] },
 
   // Functions
@@ -79,7 +79,7 @@ export const MEANINGS = [
   { id: "ctx:arithmetic.addition", name: "addition", definition: "a plus b is the sum of a and b; the invisible plus marks an addition that is not written.", links: [{ n: "not:ucp:U2064" }] },
   { id: "ctx:arithmetic.subtraction", name: "subtraction", definition: "a minus b is the difference of a and b.", links: [{ n: "not:ucp:U2212", fixity: "infix" }] },
   { id: "ctx:arithmetic.negation", name: "negation of a quantity", definition: "The unary minus before a quantity gives its additive inverse.", links: [{ n: "not:ucp:U2212", fixity: "prefix" }] },
-  { id: "ctx:arithmetic.multiplication", name: "multiplication", definition: "a times b is the product of a and b; the invisible times marks a product written by juxtaposition.", links: [{ n: "not:ucp:U00D7" }, { n: "not:ucp:U2062", marker: "secondary" }] },
+  { id: "ctx:arithmetic.multiplication", name: "multiplication", definition: "a times b is the product of a and b; the invisible times marks a product written by juxtaposition.", links: [{ n: "not:ucp:U00D7" }, { n: "not:ucp:U2062", marker: "secondary" }, { n: "not:ucp:U22C5", marker: "secondary" }, { n: "not:ucp:U2219", marker: "secondary" }] },
   { id: "ctx:arithmetic.division", name: "division", definition: "a divided by b is the quotient of a by b.", links: [{ n: "not:ucp:U00F7" }, { n: "not:ucp:U2215" }] },
   { id: "ctx:arithmetic.plus_or_minus", name: "plus or minus", definition: "a plus or minus b stands for the two values a + b and a - b.", links: [{ n: "not:ucp:U00B1", fixity: "infix" }] },
   { id: "ctx:arithmetic.minus_or_plus", name: "minus or plus", definition: "a minus or plus b stands for the two values a - b and a + b.", links: [{ n: "not:ucp:U2213", fixity: "infix" }] },
@@ -90,8 +90,8 @@ export const MEANINGS = [
   // Algebra
   { id: "ctx:algebra.product", name: "product", definition: "The n-ary product over an index set is the product of the values of a function over that set.", links: [{ n: "not:ucp:U220F" }] },
   { id: "ctx:algebra.coproduct", name: "coproduct", definition: "The n-ary coproduct of a family is the coproduct of its members: the disjoint union in sets and the direct sum in abelian groups.", links: [{ n: "not:ucp:U2210" }] },
-  { id: "ctx:algebra.direct_sum", name: "direct sum", definition: "A direct sum B is the direct sum of two algebraic structures: the Cartesian product with operations defined component by component.", links: [{ n: "not:ucp:U2295" }] },
-  { id: "ctx:algebra.tensor_product", name: "tensor product", definition: "A tensor product B is the tensor product of two modules, vector spaces or algebras.", links: [{ n: "not:ucp:U2297" }] },
+  { id: "ctx:algebra.direct_sum", name: "direct sum", definition: "A direct sum B is the direct sum of two algebraic structures: the Cartesian product with operations defined component by component.", links: [{ n: "not:ucp:U2295" }, { n: "not:ucp:U229E", marker: "secondary" }] },
+  { id: "ctx:algebra.tensor_product", name: "tensor product", definition: "A tensor product B is the tensor product of two modules, vector spaces or algebras.", links: [{ n: "not:ucp:U2297" }, { n: "not:ucp:U22A0", marker: "secondary" }] },
   { id: "ctx:algebra.cross_product", name: "cross product", definition: "u cross v is the vector product of two vectors in three-dimensional space, perpendicular to both.", links: [{ n: "not:ucp:U2A2F" }] },
   { id: "ctx:algebra.composition", name: "function composition", definition: "g composed with f is the function that applies f first and then g.", links: [{ n: "not:ucp:U2218" }] },
 
@@ -107,4 +107,60 @@ export const MEANINGS = [
   { id: "ctx:analysis.del", name: "del (nabla)", definition: "The vector differential operator that gives the gradient, the divergence or the curl of the operand.", links: [{ n: "not:ucp:U2207" }] },
   { id: "ctx:analysis.infinity", name: "infinity", definition: "The point or value larger than every real number, or a limit without bound.", links: [{ n: "not:ucp:U221E", fixity: "constant", arity: "0-ary" }] },
   { id: "ctx:constants.pi", name: "pi", definition: "The ratio of the circumference of a circle to its diameter, about 3.14159265358979.", links: [{ n: "not:ucp:U03C0", fixity: "constant", arity: "0-ary" }] },
+
+  // --- Step 14: senses for the core blocks of Unicode mathematical symbols (D21) ---
+
+  // Number sets and named constants
+  { id: "ctx:set.natural_numbers", name: "set of natural numbers", definition: "The set of the whole numbers 0, 1, 2, ... used for counting and ordering.", links: [{ n: "not:ucp:U2115", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.integers", name: "set of integers", definition: "The set of the whole numbers, positive, negative and zero.", links: [{ n: "not:ucp:U2124", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.rational_numbers", name: "set of rational numbers", definition: "The set of the numbers that can be written as a ratio of two integers with a non-zero denominator.", links: [{ n: "not:ucp:U211A", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.real_numbers", name: "set of real numbers", definition: "The set of the numbers that measure a position or length on the real line, including the irrational ones.", links: [{ n: "not:ucp:U211D", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.complex_numbers", name: "set of complex numbers", definition: "The set of the numbers a + bi with a and b real and i a square root of minus one.", links: [{ n: "not:ucp:U2102", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.quaternions", name: "set of quaternions", definition: "The four-dimensional algebra of numbers a + bi + cj + dk with a, b, c, d real and i, j, k the quaternion units.", links: [{ n: "not:ucp:U210D", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.primes", name: "set of prime numbers", definition: "The set of the integers greater than one whose only positive divisors are one and themselves.", links: [{ n: "not:ucp:U2119", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:set.aleph", name: "aleph", definition: "A symbol for the cardinal numbers of infinite sets; aleph-null is the cardinality of the natural numbers.", links: [{ n: "not:ucp:U2135", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:analysis.planck_constant", name: "Planck constant", definition: "The fundamental constant that relates the energy of a photon to its frequency, about 6.62607015 times ten to the minus thirty-four joule seconds.", links: [{ n: "not:ucp:U210E", fixity: "constant", arity: "0-ary" }] },
+  { id: "ctx:analysis.reduced_planck_constant", name: "reduced Planck constant", definition: "The Planck constant divided by two pi, about 1.054571817 times ten to the minus thirty-four joule seconds.", links: [{ n: "not:ucp:U210F", fixity: "constant", arity: "0-ary" }] },
+
+  // Logic
+  { id: "ctx:logic.reverse_implication", name: "is implied by", definition: "A is implied by B means that B implies A.", links: [{ n: "not:ucp:U21D0" }, { n: "not:ucp:U2190", marker: "secondary" }] },
+  { id: "ctx:logic.assertion", name: "assertion", definition: "A sign placed before a formula to state that the formula is asserted as true.", links: [{ n: "not:ucp:U22A6" }] },
+  { id: "ctx:logic.models", name: "models", definition: "A models B when every interpretation that makes A true also makes B true.", links: [{ n: "not:ucp:U22A7" }] },
+  { id: "ctx:logic.forces", name: "forces", definition: "A forces B in set-theoretic forcing when every generic filter that contains A also contains B.", links: [{ n: "not:ucp:U22A9" }] },
+  { id: "ctx:logic.linear_implication", name: "linear implication", definition: "A linear implication B is the implication of linear logic: the premise A is used exactly once to derive B.", links: [{ n: "not:ucp:U22B8" }] },
+
+  // Geometry
+  { id: "ctx:geometry.angle", name: "angle", definition: "The figure formed by two rays or lines that share a point, written before its name.", links: [{ n: "not:ucp:U2220" }] },
+  { id: "ctx:geometry.measured_angle", name: "measured angle", definition: "An angle together with the direction or the measure attached to it.", links: [{ n: "not:ucp:U2221" }] },
+  { id: "ctx:geometry.spherical_angle", name: "spherical angle", definition: "The angle between two great circles of a sphere that meet at a point.", links: [{ n: "not:ucp:U2222" }] },
+  { id: "ctx:geometry.similar_to", name: "similar", definition: "Two figures are similar when one is a scaled and possibly reflected copy of the other.", links: [{ n: "not:ucp:U223D" }, { n: "not:ucp:U223C", marker: "secondary" }] },
+
+  // Order and relations
+  { id: "ctx:order.identical_to", name: "identical to", definition: "a is identical to b: a and b denote the same object.", links: [{ n: "not:ucp:U2261" }, { n: "not:ucp:U2263", marker: "secondary" }] },
+  { id: "ctx:order.congruence", name: "congruence", definition: "a is congruent to b modulo n when n divides a minus b.", links: [{ n: "not:ucp:U2261", marker: "secondary" }] },
+  { id: "ctx:order.congruent", name: "congruent or isomorphic", definition: "Two figures or algebraic structures are congruent or isomorphic when a bijection between them preserves all the relevant structure.", links: [{ n: "not:ucp:U2245" }] },
+  { id: "ctx:order.meet", name: "meet", definition: "The meet of two elements is their greatest lower bound in a partially ordered set.", links: [{ n: "not:ucp:U2293" }] },
+  { id: "ctx:order.join", name: "join", definition: "The join of two elements is their least upper bound in a partially ordered set.", links: [{ n: "not:ucp:U2294", marker: "secondary" }] },
+  { id: "ctx:order.approaches_limit", name: "approaches the limit", definition: "a approaches b as a limit: a can be made as close to b as desired.", links: [{ n: "not:ucp:U2250" }] },
+  { id: "ctx:order.estimates", name: "estimates", definition: "The value on the left is an estimate of the value on the right.", links: [{ n: "not:ucp:U2259" }] },
+  { id: "ctx:computation.definition", name: "defined as", definition: "The expression on the left is defined to stand for the expression on the right.", links: [{ n: "not:ucp:U225D" }, { n: "not:ucp:U2254", marker: "secondary" }, { n: "not:ucp:U225C", marker: "secondary" }] },
+
+  // Arithmetic and analysis
+  { id: "ctx:arithmetic.ratio", name: "ratio", definition: "The ratio of a to b compares the size of a with the size of b, as the quotient a divided by b.", links: [{ n: "not:ucp:U2236" }] },
+  { id: "ctx:arithmetic.ceiling", name: "ceiling", definition: "The ceiling of a number is the smallest integer greater than or equal to it; the number is placed between the two ceiling brackets.", links: [{ n: "not:ucp:U2308" }, { n: "not:ucp:U2309" }] },
+  { id: "ctx:arithmetic.floor", name: "floor", definition: "The floor of a number is the largest integer less than or equal to it; the number is placed between the two floor brackets.", links: [{ n: "not:ucp:U230A" }, { n: "not:ucp:U230B" }] },
+  { id: "ctx:analysis.first_derivative", name: "first derivative", definition: "A prime written after a function marks its first derivative: f prime is the derivative of f.", links: [{ n: "not:ucp:U2032" }] },
+  { id: "ctx:analysis.second_derivative", name: "second derivative", definition: "A double prime written after a function marks its second derivative.", links: [{ n: "not:ucp:U2033" }] },
+  { id: "ctx:analysis.third_derivative", name: "third derivative", definition: "A triple prime written after a function marks its third derivative.", links: [{ n: "not:ucp:U2034" }] },
+  { id: "ctx:analysis.clockwise_integral", name: "clockwise integral", definition: "A contour integral taken along the contour in the clockwise direction.", links: [{ n: "not:ucp:U2231" }, { n: "not:ucp:U2232" }] },
+  { id: "ctx:analysis.anticlockwise_contour_integral", name: "anticlockwise contour integral", definition: "A contour integral taken along the contour in the anticlockwise direction.", links: [{ n: "not:ucp:U2233" }] },
+  { id: "ctx:analysis.distributed_as", name: "distributed as", definition: "The random variable on the left has the probability distribution named on the right.", links: [{ n: "not:ucp:U223C" }] },
+
+  // Algebra
+  { id: "ctx:algebra.wreath_product", name: "wreath product", definition: "The wreath product of two groups is a semidirect product of a direct power of the first group by the second.", links: [{ n: "not:ucp:U2240" }] },
+  { id: "ctx:algebra.normal_subgroup_of", name: "normal subgroup of", definition: "H is a normal subgroup of G: H is a subgroup of G and every conjugate of an element of H by an element of G is again in H.", links: [{ n: "not:ucp:U22B2" }] },
+  { id: "ctx:algebra.contains_normal_subgroup", name: "contains as normal subgroup", definition: "G contains H as a normal subgroup: H is a normal subgroup of G.", links: [{ n: "not:ucp:U22B3" }] },
+  { id: "ctx:algebra.normal_subgroup_or_equal", name: "normal subgroup of or equal to", definition: "H is a normal subgroup of G or equal to G.", links: [{ n: "not:ucp:U22B4" }] },
+  { id: "ctx:algebra.contains_normal_subgroup_or_equal", name: "contains as normal subgroup or equal to", definition: "G contains H as a normal subgroup or is equal to H.", links: [{ n: "not:ucp:U22B5" }] },
+  { id: "ctx:algebra.semidirect_product", name: "semidirect product", definition: "The semidirect product of two groups combines a normal subgroup and a subgroup that acts on it by automorphisms.", links: [{ n: "not:ucp:U22C9" }, { n: "not:ucp:U22CA" }, { n: "not:ucp:U22CB" }, { n: "not:ucp:U22CC" }] },
 ];

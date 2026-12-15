@@ -9,19 +9,19 @@
   "counts": {
     "confusables": 1266,
     "mathml_operator_dict": 912,
-    "meanings": 85,
-    "notation_meanings": 104,
+    "meanings": 127,
+    "notation_meanings": 163,
     "notations": 2171,
-    "relations": 2,
+    "relations": 349,
     "representations": 3350,
     "visual_metrics": 2171,
     "visual_metrics_entries": 2211
   },
   "sha256": {
-    "data/core/meanings.jsonl": "1acde32dafed3580d34ca483dc6abd8d78a8562a21c6c8f8b3fc1a1beceef535",
-    "data/core/notation_meanings.jsonl": "0a4f73b104cc78a58878220fefb0056dbd4c05aaad5cdd9e105e1d93d729f9f7",
+    "data/core/meanings.jsonl": "f53c2a992973fd6803a122a2124a71400023ef47290d0601a43bc09aff197452",
+    "data/core/notation_meanings.jsonl": "a62e5b29618a9e71e08e7e96846ebd0876e7ad7648e98db8f15c7314d915093d",
     "data/core/notations.jsonl": "c7b5f1507febd92b44637f89e08378645ba1f5a558342dd8206cec316c7823c0",
-    "data/core/relations.jsonl": "7d6a2c14b2adaded4449462f0bdbd31da855613eb3eadc2e3769bd777828a4ee",
+    "data/core/relations.jsonl": "6d806cb6473662e2e1564543592e70ad67ccdc321883171537ddbc94cb81ea99",
     "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"
   }
 }

@@ -193,3 +193,28 @@ meanings in all, 104 links over 99 notations (93 primary, 11 secondary). `npm te
 schema, uniqueness of each (notation, meaning, fixity) state, that every meaning has at least
 one link, and that each generated link agrees with its card (the five hand-written links keep
 the values written before D16–D19).
+
+## D21 — Senses for the core blocks, and semantic relations as a curated table
+Step 14 widens the lexicon of D20 inside the same two tools. `tools/meaning_lexicon.mjs`
+now holds 123 entries and `tools/derive_meanings.mjs` keeps a hand-written meaning untouched
+(links included) while allowing a lexicon meaning already in the file to receive new links.
+New senses cover the number sets (`ℕ`, `ℤ`, `ℚ`, `ℝ`, `ℂ`, `ℍ`, `ℙ`), `ℵ`, the Planck
+constants `ℎ` and `ℏ`, the logic relations `⊦`, `⊧`, `⊩`, `⊸` and `⇐`, the angles `∠ ∡ ∢`,
+the order and algebra symbols `≡ ≅ ⊓ ⊔ ≐ ≙ ≝ ≔ ≜`, ceiling and floor brackets, primes,
+clockwise and anticlockwise integrals, `∼` (distributed as primary, similar secondary),
+normal-subgroup symbols and semidirect products, the wreath product and `⋅` as a secondary
+multiplication. Ambiguous glyphs keep marked secondary links only: `⊥` is perpendicular as
+secondary, `⊔` is join as secondary, `⊞` direct sum and `⊠` tensor product as secondary.
+Result: 42 new meanings and 59 new links, 127 meanings in all, 163 links over 155 notations
+(140 primary, 23 secondary). `external_ids` stay `null`.
+
+`tools/semantic_relations.mjs` adds the first semantic relations at notation level from a
+curated table, one row per pair, written by hand: 35 negations (`≠` and `=` were already a
+hand-written row, so they stay the only hand row), 12 converses (membership, subset and
+superset, order, normal subgroup, image and original) and 8 duals (conjunction and
+disjunction, intersection and union, n-ary forms, quantifiers, nand and nor, meet and join).
+All are recorded with `algebraic_property: "involution"`, `source_id: "semantic_relations"`,
+`method: "rule_inference"`, confidence C, and the criterion names both Unicode names and the
+reading. Relations total 349: 292 typographic variants, 35 negation, 12 converse, 8 dual,
+1 same sense different notation, 1 hand-written negation of `=`. `npm test` checks the counts
+and that every derived semantic row carries the expected id prefix, level and property.

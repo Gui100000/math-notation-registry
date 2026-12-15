@@ -35,11 +35,17 @@ const pickForm = (field, form) => {
   return v.find((e) => e.form === form) || null;
 };
 
+// Hand-written meanings (before D20) are kept untouched, links included. A lexicon meaning
+// that is already in the file keeps its record and can still receive new links.
+const handIds = new Set(oldMeanings.filter((m) => m.provenance?.source_id === "hand").map((m) => m.meaning_id));
 const meaningIds = new Set(oldMeanings.map((m) => m.meaning_id));
+const lexiconIds = new Set();
 const addedMeanings = [];
 for (const entry of MEANINGS) {
-  if (meaningIds.has(entry.id)) continue; // hand-written before D20: kept as is
-  if (addedMeanings.some((m) => m.meaning_id === entry.id)) throw new Error(`duplicate lexicon meaning ${entry.id}`);
+  if (handIds.has(entry.id)) continue;
+  if (lexiconIds.has(entry.id)) throw new Error(`duplicate lexicon meaning ${entry.id}`);
+  lexiconIds.add(entry.id);
+  if (meaningIds.has(entry.id)) continue;
   meaningIds.add(entry.id);
   addedMeanings.push({
     meaning_id: entry.id,

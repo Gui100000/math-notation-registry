@@ -369,14 +369,24 @@ console.log(`ok structure: 41 fences, 47 large operators, 139 accents, 3 radical
 // relations: typographic variants are derived by tools/derive_relations.mjs (D18)
 const relTypes = new Map();
 for (const r of rels) relTypes.set(r.rel_type, (relTypes.get(r.rel_type) || 0) + 1);
-if (rels.length !== 294) fail(`relations: expected 294 records, got ${relations.length}`);
+if (rels.length !== 349) fail(`relations: expected 349 records, got ${rels.length}`);
 if ((relTypes.get("typographic_variant") || 0) !== 292) fail(`relations: expected 292 typographic variants, got ${relTypes.get("typographic_variant") || 0}`);
 for (const r of rels) {
-  if (r.rel_type !== "typographic_variant") continue;
-  if (r.algebraic_property !== "symmetric") fail(`${r.rel_id}: a typographic variant is not recorded as symmetric`);
-  if (!r.rel_id.startsWith("rel:typo.")) fail(`${r.rel_id}: typographic variant with an unexpected id`);
+  if (r.rel_type === "typographic_variant") {
+    if (r.algebraic_property !== "symmetric") fail(`${r.rel_id}: a typographic variant is not recorded as symmetric`);
+    if (!r.rel_id.startsWith("rel:typo.")) fail(`${r.rel_id}: typographic variant with an unexpected id`);
+  }
+  if (r.rel_type === "negation" || r.rel_type === "converse" || r.rel_type === "dual") {
+    if (r.provenance?.source_id !== "semantic_relations" && r.provenance?.source_id !== "hand") fail(`${r.rel_id}: semantic relation with an unexpected source`);
+    if (r.level !== "notation") fail(`${r.rel_id}: semantic relation is not at notation level`);
+    if (r.algebraic_property !== "involution") fail(`${r.rel_id}: semantic relation is not recorded as an involution`);
+    if (r.provenance?.source_id !== "hand" && !r.rel_id.startsWith(`rel:${r.rel_type}.`)) fail(`${r.rel_id}: unexpected id for a ${r.rel_type} relation`);
+  }
 }
-console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants`);
+const semCounts = { negation: 0, converse: 0, dual: 0 };
+for (const r of rels) if (r.rel_type in semCounts && r.provenance?.source_id === "semantic_relations") semCounts[r.rel_type]++;
+if (semCounts.negation !== 35 || semCounts.converse !== 12 || semCounts.dual !== 8) fail(`semantic relations: expected 35 negation, 12 converse, 8 dual, got ${JSON.stringify(semCounts)}`);
+console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants, 35 negation, 12 converse, 8 dual`);
 
 
 // meanings and links: curated lexicon added by tools/derive_meanings.mjs (D20)
@@ -423,11 +433,11 @@ for (const m of meanings) {
   if (!meaningLinkCount.get(m.meaning_id)) fail(`meaning without any link: ${m.meaning_id}`);
   if (!m.definitions.length || typeof m.definitions[0].text_en !== "string") fail(`meaning without a definition: ${m.meaning_id}`);
 }
-if (meanings.length !== 85) fail(`meanings: expected 85 records, got ${meanings.length}`);
-if (links.length !== 104) fail(`notation_meanings: expected 104 links, got ${links.length}`);
+if (meanings.length !== 127) fail(`meanings: expected 127 records, got ${meanings.length}`);
+if (links.length !== 163) fail(`notation_meanings: expected 163 links, got ${links.length}`);
 const linkedNotations = new Set(links.map((l) => l.notation_id));
-if (linkedNotations.size !== 99) fail(`notation_meanings: expected links over 99 notations, got ${linkedNotations.size}`);
-if ((markerTally.get("primary") || 0) !== 93 || (markerTally.get("secondary") || 0) !== 11) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
+if (linkedNotations.size !== 155) fail(`notation_meanings: expected links over 155 notations, got ${linkedNotations.size}`);
+if ((markerTally.get("primary") || 0) !== 140 || (markerTally.get("secondary") || 0) !== 23) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
 console.log(`ok meanings: ${meanings.length} meanings, ${links.length} links over ${linkedNotations.size} notations (primary ${markerTally.get("primary") || 0}, secondary ${markerTally.get("secondary") || 0})`);
 
 // fixtures: positive must validate, negative must fail
