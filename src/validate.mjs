@@ -225,13 +225,13 @@ for (const n of notations) {
   });
   precTally.set(prec.value.map((e) => `${e.form}/${e.class}`).join("+"), 1 + (precTally.get(prec.value.map((e) => `${e.form}/${e.class}`).join("+")) || 0));
 }
-const wantPrec = { none: 1180, "infix/relational": 543, "infix/multiplicative": 63, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 8, "prefix/unary+infix/additive": 3, "prefix/unary+infix/additive+postfix/postfix": 2, "infix/exponent+postfix/postfix": 1, "infix/application": 1, unknown: 273 };
+const wantPrec = { none: 1180, "infix/relational": 580, "infix/multiplicative": 63, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 8, "prefix/unary+infix/additive": 3, "prefix/unary+infix/additive+postfix/postfix": 2, "infix/exponent+postfix/postfix": 1, "infix/application": 1, unknown: 236 };
 for (const [k, count] of Object.entries(wantPrec)) {
   if ((precTally.get(k) || 0) !== count) fail(`precedence ${k}: expected ${count}, got ${precTally.get(k) || 0}`);
 }
-if ((precStatus.get("verified") || 0) !== 1919) fail(`precedence: expected 1919 verified cards, got ${precStatus.get("verified") || 0}`);
-if ((precStatus.get("unknown") || 0) !== 273) fail(`precedence: expected 273 unknown cards, got ${precStatus.get("unknown") || 0}`);
-console.log("ok precedence: 543 relational, 51 additive, 63 multiplicative, 53 large operators, 17 unary, 8 postfix, 1 application; 1180 none; 273 unknown");
+if ((precStatus.get("verified") || 0) !== 1956) fail(`precedence: expected 1956 verified cards, got ${precStatus.get("verified") || 0}`);
+if ((precStatus.get("unknown") || 0) !== 236) fail(`precedence: expected 236 unknown cards, got ${precStatus.get("unknown") || 0}`);
+console.log("ok precedence: 580 relational, 51 additive, 63 multiplicative, 53 large operators, 17 unary, 8 postfix, 1 application; 1180 none; 236 unknown");
 
 // confusables: UTS #39 confusables.txt, imported by
 // tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs

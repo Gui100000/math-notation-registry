@@ -260,5 +260,24 @@ Two decisions sit under it:
 Counts after D22: 2,192 cards, 2,192 with visual metrics (2,232 font entries), 3,374 LaTeX
 representations, 933 cards with the MathML dictionary (985 form entries), 1,268 cards with a
 confusable, 132 senses and 173 links over 165 cards, 352 relations (292 typographic variants,
-38 negations, 13 converses, 8 duals, 1 same sense). Precedence: 739 cards carry it by form,
-1,180 verified to have none, 273 unknown.
+38 negations, 13 converses, 8 duals, 1 same sense). Precedence: 776 cards carry it by form,
+1,180 verified to have none, 236 unknown (see D23).
+
+## D23 — A relation in the TR#25 table is a relation for precedence too
+
+`tools/derive_precedence.mjs` settles an infix form from the TeX atom class, the
+codepoint and the words of the Unicode name. Some cards have none of these: their atom
+class is `mathord` or `none`, their name carries no additive or multiplicative word, and
+the MathML dictionary does not list them. For those the tool now reads the Unicode TR#25
+math class recorded in the card (`syntax_classes.unicode_tr25_math_class`) and gives the
+form the relational class when that class is `R`.
+
+Why `R` and only `R`: TR#25 marks a relation directly, and TeX sets arrows and relation
+signs as `\mathrel` as well, so the two sources agree. The other TR#25 classes do not
+settle a level: `B` means a binary operator, but not whether it binds like `+` or like
+`×`, and `N` means ordinary. Those cards stay `null` (unknown) instead of being guessed.
+
+Counts after D23: 580 cards carry the relational class in an infix form (543 before),
+1,956 cards have a verified precedence, 236 remain unknown (273 before), of which 97
+have no settled fixity at all. The provenance of a form settled this way carries the rule
+name `relation_from_tr25_class` with the same `rule_inference` method and confidence C.

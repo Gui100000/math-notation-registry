@@ -74,6 +74,12 @@ const nameOf = (card) => {
 };
 const wordsOf = (name) => name.split(/[^A-Z0-9]+/).filter(Boolean);
 const codepointOf = (card) => (card.unicode && card.unicode !== "none" && card.unicode.codepoints ? card.unicode.codepoints[0] : null);
+// Unicode TR#25 math class, as recorded in the card: "R" marks a relation.
+const tr25ClassOf = (card) => {
+  const f = card.syntax_classes && card.syntax_classes.unicode_tr25_math_class;
+  if (!f || f === "none") return null;
+  return typeof f === "object" ? f.value : f;
+};
 
 const familyOf = (card) => {
   const words = new Set(wordsOf(nameOf(card)));
@@ -93,21 +99,25 @@ const classOf = (card, form, arity) => {
   const atom = rawAtom === "none" || rawAtom === null ? "none" : valueOf(rawAtom);
   const cp = codepointOf(card);
   if (form === "infix") {
-    if (atom === "mathrel") return "relational";
-    if (cp === "U+005E") return "exponent"; // CIRCUMFLEX ACCENT, used as power
-    if (cp === "U+2061") return "application"; // FUNCTION APPLICATION
-    if (cp === "U+2062") return "multiplicative"; // INVISIBLE TIMES
-    if (cp === "U+2064") return "additive"; // INVISIBLE PLUS
+    if (atom === "mathrel") return { cls: "relational", rule: CLASS_RULE.relational };
+    if (cp === "U+005E") return { cls: "exponent", rule: CLASS_RULE.exponent }; // CIRCUMFLEX ACCENT, used as power
+    if (cp === "U+2061") return { cls: "application", rule: CLASS_RULE.application }; // FUNCTION APPLICATION
+    if (cp === "U+2062") return { cls: "multiplicative", rule: CLASS_RULE.multiplicative }; // INVISIBLE TIMES
+    if (cp === "U+2064") return { cls: "additive", rule: CLASS_RULE.additive }; // INVISIBLE PLUS
     if (atom === "mathbin" || atom === "none" || atom === "mathop" || atom === "mathopen" || atom === "mathclose") {
-      return familyOf(card);
+      const family = familyOf(card);
+      if (family) return { cls: family, rule: CLASS_RULE[family] };
     }
-    return null; // mathord infix: ordinary symbol, no settled operator precedence
+    // No atom class and no name word settles it: a relation in the TR#25 table is a
+    // relation here too (D23). Anything else stays unknown instead of being guessed.
+    if (tr25ClassOf(card) === "R") return { cls: "relational", rule: "relation_from_tr25_class" };
+    return null; // ordinary symbol with no settled operator precedence
   }
   if (form === "prefix") {
-    if (arity === "variadic") return "large_operator";
-    return "unary";
+    if (arity === "variadic") return { cls: "large_operator", rule: CLASS_RULE.large_operator };
+    return { cls: "unary", rule: CLASS_RULE.unary };
   }
-  if (form === "postfix") return "postfix";
+  if (form === "postfix") return { cls: "postfix", rule: CLASS_RULE.postfix };
   return null;
 };
 
@@ -127,11 +137,11 @@ const derive = (card) => {
   const rules = new Set();
   for (const form of forms) {
     const entry = arities.find((e) => e.form === form);
-    const cls = classOf(card, form, entry ? entry.arity : null);
-    if (!cls) return { precedence: null, associativity: null, status: "unknown" };
-    prec.push({ form, class: cls, level: LEVEL[cls] });
-    assoc.push({ form, value: ASSOC[cls] });
-    rules.add(CLASS_RULE[cls]);
+    const got = classOf(card, form, entry ? entry.arity : null);
+    if (!got) return { precedence: null, associativity: null, status: "unknown" };
+    prec.push({ form, class: got.cls, level: LEVEL[got.cls] });
+    assoc.push({ form, value: ASSOC[got.cls] });
+    rules.add(got.rule);
   }
   const rule = [...rules].join("+");
   return {

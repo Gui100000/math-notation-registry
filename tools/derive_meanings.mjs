@@ -107,8 +107,26 @@ if (missing.length) {
   process.exit(1);
 }
 
+// A link written from the lexicon follows its card: when a later tool settles a
+// precedence or an associativity on that card, the link takes the new value too.
+const byId = cards;
+const refreshedLinks = oldLinks.map((link) => {
+  const locator = link.provenance && link.provenance.locator;
+  if (typeof locator !== "string" || !locator.includes("meaning_lexicon")) return link;
+  const card = byId.get(link.notation_id);
+  if (!card) return link;
+  const sc = card.syntax_classes;
+  const prec = pickForm(sc.precedence, link.fixity);
+  const assoc = pickForm(sc.associativity, link.fixity);
+  return {
+    ...link,
+    precedence_tier: prec ? prec.level : null,
+    associativity: assoc ? assoc.value : "none",
+  };
+});
+
 const meanings = [...oldMeanings, ...addedMeanings.sort((a, b) => a.meaning_id.localeCompare(b.meaning_id))];
-const links = [...oldLinks, ...addedLinks.sort((a, b) => (a.notation_id + "|" + a.meaning_id + "|" + a.fixity).localeCompare(b.notation_id + "|" + b.meaning_id + "|" + b.fixity))];
+const links = [...refreshedLinks, ...addedLinks.sort((a, b) => (a.notation_id + "|" + a.meaning_id + "|" + a.fixity).localeCompare(b.notation_id + "|" + b.meaning_id + "|" + b.fixity))];
 const outMeanings = meanings.map((r) => dumps(r) + "\n").join("");
 const outLinks = links.map((r) => dumps(r) + "\n").join("");
 
