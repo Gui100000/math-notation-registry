@@ -168,3 +168,28 @@ name and every card whose position is unknown. Counts: 541 relational, 54 additi
 266 unknown (97 from fixity, 169 operators with no settled convention). A multi-form symbol such as
 `−` gets one entry per form: `prefix/unary` and `infix/additive`. The level is not a theorem:
 `npm test` checks that every entry matches its class, its form and the counts above.
+
+## D20 — A meaning is asserted only where the glyph has one standard sense
+`tools/derive_meanings.mjs` assembles `data/core/meanings.jsonl` and
+`data/core/notation_meanings.jsonl` from the curated lexicon in `tools/meaning_lexicon.mjs`.
+The four meanings and five links written by hand before D16–D19 are kept untouched; the tool
+only adds records and leaves them in place on every run. A meaning is a sense in a context:
+its id is `ctx:<context>.<sense>`, the definition is one original sentence in `text_en`
+(`original_cc0_synthesis`, CC0-1.0), and `external_ids` stay `null` until each one has been
+checked against OpenMath, MathML 4 intent and Wikidata. Every generated record carries
+`source_id: "meaning_lexicon"`, `method: "rule_inference"`, confidence C.
+
+The lexicon asserts a link only when the Unicode name of the symbol, or its established use in
+mathematics, names one standard concept. A card whose meaning depends on the context is left
+unlinked and listed as a gap: `<` and `>` and `+` have no card in the registry at all, `→` links
+to implication as primary and to function mapping as secondary, `⊕` links to direct sum as
+primary and to exclusive or and symmetric difference as secondary, and glyphs such as `⊥`, `⊤`,
+`∼`, `≡`, `≈` variants and the harpoon and arrow tables stay unlinked. A link copies `arity`,
+`fixity`, `precedence_tier` and `associativity` from the notation card (D16, D19), one link per
+form used: `−` has an infix link (subtraction) and a prefix link (negation of a quantity), `±`
+and `∓` an infix link. A constant such as `∞`, `π` or `∅` has fixity `constant` and arity
+`0-ary`, with precedence `null`. This first batch gives 81 new meanings and 99 new links: 85
+meanings in all, 104 links over 99 notations (93 primary, 11 secondary). `npm test` checks the
+schema, uniqueness of each (notation, meaning, fixity) state, that every meaning has at least
+one link, and that each generated link agrees with its card (the five hand-written links keep
+the values written before D16–D19).

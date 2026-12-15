@@ -9,8 +9,8 @@
   "counts": {
     "confusables": 1266,
     "mathml_operator_dict": 912,
-    "meanings": 4,
-    "notation_meanings": 5,
+    "meanings": 85,
+    "notation_meanings": 104,
     "notations": 2171,
     "relations": 2,
     "representations": 3350,
@@ -18,8 +18,8 @@
     "visual_metrics_entries": 2211
   },
   "sha256": {
-    "data/core/meanings.jsonl": "664bb0d9cb48ed36636cf36257f5630388688c1616530362796dd860b0b4558d",
-    "data/core/notation_meanings.jsonl": "6677b7a3c0f5ed920b9dc287986ea1f5ae5a127668a9edfeadbba0af177dc6a5",
+    "data/core/meanings.jsonl": "1acde32dafed3580d34ca483dc6abd8d78a8562a21c6c8f8b3fc1a1beceef535",
+    "data/core/notation_meanings.jsonl": "0a4f73b104cc78a58878220fefb0056dbd4c05aaad5cdd9e105e1d93d729f9f7",
     "data/core/notations.jsonl": "c7b5f1507febd92b44637f89e08378645ba1f5a558342dd8206cec316c7823c0",
     "data/core/relations.jsonl": "7d6a2c14b2adaded4449462f0bdbd31da855613eb3eadc2e3769bd777828a4ee",
     "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"

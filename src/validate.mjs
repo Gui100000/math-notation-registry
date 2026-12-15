@@ -378,6 +378,58 @@ for (const r of rels) {
 }
 console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants`);
 
+
+// meanings and links: curated lexicon added by tools/derive_meanings.mjs (D20)
+const cardById = new Map(notations.map((n) => [n.notation_id, n]));
+const linkKeys = new Set();
+const meaningLinkCount = new Map();
+const markerTally = new Map();
+const linkValueOf = (field) => (field && typeof field === "object" ? field.value : field ?? null);
+for (const l of links) {
+  const key = `${l.notation_id}|${l.meaning_id}|${l.fixity}`;
+  if (linkKeys.has(key)) fail(`duplicate link ${key}`);
+  linkKeys.add(key);
+  meaningLinkCount.set(l.meaning_id, (meaningLinkCount.get(l.meaning_id) || 0) + 1);
+  markerTally.set(l.marker, (markerTally.get(l.marker) || 0) + 1);
+  if (l.provenance?.source_id === "hand") continue; // hand-written before D16-D19: kept as written
+  const card = cardById.get(l.notation_id);
+  if (!card) continue; // already reported by referential integrity
+  const sc = card.syntax_classes;
+  const cardFixity = linkValueOf(sc.fixity);
+  if (l.fixity === "constant") {
+    if (cardFixity !== "none") fail(`${l.notation_id}: link is constant but the card is an operator`);
+    if (l.arity !== "0-ary") fail(`${l.notation_id}: constant link with arity ${l.arity}`);
+    if (l.precedence_tier !== null) fail(`${l.notation_id}: constant link with a precedence tier`);
+  } else {
+    if (!Array.isArray(cardFixity) || !cardFixity.includes(l.fixity)) fail(`${l.notation_id}: link fixity ${l.fixity} is not a form of the card`);
+    const ar = linkValueOf(sc.arity);
+    if (Array.isArray(ar)) {
+      const entry = ar.find((e) => e.form === l.fixity);
+      if (!entry || entry.arity !== l.arity) fail(`${l.notation_id}: link arity ${l.arity} does not match the card form ${l.fixity}`);
+    }
+    const pr = linkValueOf(sc.precedence);
+    if (Array.isArray(pr)) {
+      const entry = pr.find((e) => e.form === l.fixity);
+      if (!entry || entry.level !== l.precedence_tier) fail(`${l.notation_id}: link precedence tier ${l.precedence_tier} does not match the card form ${l.fixity}`);
+    } else if (pr === "none" && l.precedence_tier !== null) fail(`${l.notation_id}: link gives a tier where the card has none`);
+  }
+  const assoc = linkValueOf(sc.associativity);
+  if (Array.isArray(assoc)) {
+    const entry = assoc.find((e) => e.form === l.fixity);
+    if (!entry || entry.value !== l.associativity) fail(`${l.notation_id}: link associativity ${l.associativity} does not match the card form ${l.fixity}`);
+  }
+}
+for (const m of meanings) {
+  if (!meaningLinkCount.get(m.meaning_id)) fail(`meaning without any link: ${m.meaning_id}`);
+  if (!m.definitions.length || typeof m.definitions[0].text_en !== "string") fail(`meaning without a definition: ${m.meaning_id}`);
+}
+if (meanings.length !== 85) fail(`meanings: expected 85 records, got ${meanings.length}`);
+if (links.length !== 104) fail(`notation_meanings: expected 104 links, got ${links.length}`);
+const linkedNotations = new Set(links.map((l) => l.notation_id));
+if (linkedNotations.size !== 99) fail(`notation_meanings: expected links over 99 notations, got ${linkedNotations.size}`);
+if ((markerTally.get("primary") || 0) !== 93 || (markerTally.get("secondary") || 0) !== 11) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
+console.log(`ok meanings: ${meanings.length} meanings, ${links.length} links over ${linkedNotations.size} notations (primary ${markerTally.get("primary") || 0}, secondary ${markerTally.get("secondary") || 0})`);
+
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
 let pos = 0, neg = 0;
