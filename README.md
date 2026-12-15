@@ -51,7 +51,8 @@ sources.lock.json  pinned upstream versions and hashes
 ```
 npm install
 npm run build   # regenerates data/core/*.jsonl and fixtures/cases.jsonl
-npm test        # validates every record against the schemas
+npm test        # validates every record against the schemas and the manifest
+npm run manifest  # rewrites manifest.json counts and sha256 from the data files
 ```
 
 The whole toolchain is JavaScript, on Node 20 or later. There is no Python step.

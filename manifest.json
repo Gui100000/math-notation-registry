@@ -7,21 +7,21 @@
     "code": "MIT"
   },
   "counts": {
-    "confusables": 1266,
-    "mathml_operator_dict": 912,
+    "confusables": 1268,
+    "mathml_operator_dict": 933,
     "meanings": 132,
     "notation_meanings": 173,
-    "notations": 2171,
+    "notations": 2192,
     "relations": 352,
-    "representations": 3350,
-    "visual_metrics": 2171,
-    "visual_metrics_entries": 2211
+    "representations": 3374,
+    "visual_metrics": 2192,
+    "visual_metrics_entries": 2232
   },
   "sha256": {
     "data/core/meanings.jsonl": "3d8f29f14774168ed7f7c6820ebfa9aeba61692b7a1cf842064092506c5a2a95",
     "data/core/notation_meanings.jsonl": "adf84a050a21dc2df8c8ed5b66c5f904775cdf28745eee002973f811a6ffe735",
     "data/core/notations.jsonl": "a77f59f9e4c28245d911c5859ec05024b5bcd266fff4bb31f9350cb23601dbf0",
     "data/core/relations.jsonl": "881877dfe22fbac6b24815b74114d0432dd2d03f66893576785a87fa342ff197",
-    "data/core/representations.jsonl": "c045e13063b687d7b9301ce691fa423ae8f9cd30dd370ced854fa87ca78964a3"
+    "data/core/representations.jsonl": "052a514bc203d0d4b6171a1f3fc64d5684d173b94ce1473097ffe4c964f5d35e"
   }
 }

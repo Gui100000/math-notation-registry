@@ -1,6 +1,7 @@
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
 import fs from "node:fs";
+import crypto from "node:crypto";
 
 const S = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const ajv = new Ajv2020({ allErrors: true, strict: false });
@@ -439,6 +440,38 @@ const linkedNotations = new Set(links.map((l) => l.notation_id));
 if (linkedNotations.size !== 165) fail(`notation_meanings: expected links over 165 notations, got ${linkedNotations.size}`);
 if ((markerTally.get("primary") || 0) !== 145 || (markerTally.get("secondary") || 0) !== 28) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
 console.log(`ok meanings: ${meanings.length} meanings, ${links.length} links over ${linkedNotations.size} notations (primary ${markerTally.get("primary") || 0}, secondary ${markerTally.get("secondary") || 0})`);
+
+// manifest: counts and sha256 are derived by tools/update_manifest.mjs and must match
+// the data files, so the manifest can never describe an older data set.
+const MANIFEST = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+const MANIFEST_FILES = [
+  "data/core/meanings.jsonl",
+  "data/core/notation_meanings.jsonl",
+  "data/core/notations.jsonl",
+  "data/core/relations.jsonl",
+  "data/core/representations.jsonl",
+];
+const derivedCounts = {
+  notations: notations.length,
+  representations: reps.length,
+  meanings: meanings.length,
+  notation_meanings: links.length,
+  relations: rels.length,
+  confusables: confusableCards,
+  mathml_operator_dict: mathmlCards,
+  visual_metrics: metricCards,
+  visual_metrics_entries: metricEntries,
+};
+for (const [k, v] of Object.entries(derivedCounts)) {
+  if (MANIFEST.counts?.[k] !== v) fail(`manifest: counts.${k} is ${JSON.stringify(MANIFEST.counts?.[k])}, data has ${v}`);
+}
+for (const k of Object.keys(MANIFEST.counts ?? {})) if (!(k in derivedCounts)) fail(`manifest: counts.${k} is not derived from the data`);
+for (const f of MANIFEST_FILES) {
+  const sha = crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+  if (MANIFEST.sha256?.[f] !== sha) fail(`manifest: sha256 of ${f} is ${MANIFEST.sha256?.[f]}, file has ${sha}`);
+}
+for (const k of Object.keys(MANIFEST.sha256 ?? {})) if (!MANIFEST_FILES.includes(k)) fail(`manifest: sha256 entry for ${k} is not a core data file`);
+console.log(`ok manifest: ${Object.keys(derivedCounts).length} counts and ${MANIFEST_FILES.length} sha256 match the data`);
 
 // fixtures: positive must validate, negative must fail
 const cases = readJsonl("fixtures/cases.jsonl");
