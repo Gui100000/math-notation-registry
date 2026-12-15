@@ -218,3 +218,47 @@ All are recorded with `algebraic_property: "involution"`, `source_id: "semantic_
 reading. Relations total 349: 292 typographic variants, 35 negation, 12 converse, 8 dual,
 1 same sense different notation, 1 hand-written negation of `=`. `npm test` checks the counts
 and that every derived semantic row carries the expected id prefix, level and property.
+
+## D22 — ASCII notation cards, and the merge now only adds
+
+The registry covered the Unicode math blocks from U+0370 up but held no card for the characters
+a formula is mostly typed with: `+ < > * / ^ _ ~ ! ( ) [ ] { } , ; : % |`. D22 adds 21 of them.
+The rule is written in the generator and is narrow enough to repeat: a Basic Latin character
+gets a card when it has a math role, that is when `unicode-math-table.tex` gives it an atom
+class, plus the TeX primitives `- * ^ _ ~` and the bar `|`, and never the catcode characters
+`# $ & @` or the plain punctuation that a formula does not use. `=` already had a hand-written
+card, so it is not minted again. Result: 2,192 cards (2,187 generated, 5 written by hand).
+
+Every new card then carries what the other sources say about it: the LaTeX atom class from
+unicode-math (16 of the 21 have a command), the MathML operator dictionary from Appendix C
+(all 21 have one: the dictionary knows the ASCII operators), the STIX Two Math glyph metrics,
+and the UTS #39 confusable where Unicode lists one. Derived in the same pass: fixity and arity
+(`+` is prefix, infix and postfix), construct role (`( ) [ ] { }` are fences, `^ _ ~` accents,
+`|` a fence), precedence (`<` and `>` relational, `*` multiplicative, `+` additive, `^`
+exponent), senses (`+ - * /` link to the arithmetic senses as secondary forms, `<` and `>`
+are the primary forms of two new senses, `^` exponentiation, `!` factorial, `%` percent are new)
+and semantic relations (`<` and `>` are converses, and each is the negation of `≮` and `≯`).
+
+Two decisions sit under it:
+
+1. A card owns a codepoint only when it is a card for that one codepoint. Until now the sequence
+   card `>=` claimed `>` through its first codepoint, and that hid the card for `>`; both the
+   merge and the validator now skip cards that hold more than one codepoint.
+2. `tools/merge_codepoint_records.mjs` changed meaning: the JSONL file is the source of truth,
+   and the merge only appends the codepoints the registry does not hold yet. Before, it removed
+   the cards a previous generator run had written and added them again at the end, which made
+   the file depend on the order in which the latex, MathML and metrics patches had been applied:
+   two full runs in a row produced two different orders. Now a full run is a fixed point
+   (checked: a second full pass changes no byte of the five data files).
+3. A derived value that does not change keeps the provenance it already had, date included, through
+   `src/provenance.mjs`: `verified_at` says when the value was last checked, not when the tool last
+   ran. Before this, every run on a new day rewrote every card, and a patch of 21 new cards looked
+   like a change of the whole file. The price is that a
+   generator change no longer rewrites the cards already in the file; a refresh of existing
+   cards is a separate job, to be written when it is needed.
+
+Counts after D22: 2,192 cards, 2,192 with visual metrics (2,232 font entries), 3,374 LaTeX
+representations, 933 cards with the MathML dictionary (985 form entries), 1,268 cards with a
+confusable, 132 senses and 173 links over 165 cards, 352 relations (292 typographic variants,
+38 negations, 13 converses, 8 duals, 1 same sense). Precedence: 739 cards carry it by form,
+1,180 verified to have none, 273 unknown.

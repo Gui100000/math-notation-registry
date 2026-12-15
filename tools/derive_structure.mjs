@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { readJsonl, dumps } from "../src/jsonl.mjs";
+import { keepIfSame } from "../src/provenance.mjs";
 
 const NOTATIONS = "data/core/notations.jsonl";
 const MANIFEST = "manifest.json";
@@ -147,8 +148,8 @@ const derive = (card) => {
 const next = cards.map((card) => {
   const out = JSON.parse(JSON.stringify(card));
   const d = derive(card);
-  out.syntax_classes.construct_role = d.role;
-  out.structural_spec = d.spec;
+  out.syntax_classes.construct_role = keepIfSame(card.syntax_classes.construct_role, d.role);
+  out.structural_spec = keepIfSame(card.structural_spec, d.spec);
   if (d.status) {
     out.field_status["syntax_classes.construct_role"] = d.status;
     out.field_status["structural_spec"] = d.status === "verified" ? "verified_absent" : "unknown";

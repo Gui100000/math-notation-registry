@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import crypto from "node:crypto";
 import { readJsonl, dumps } from "../src/jsonl.mjs";
+import { keepIfSame } from "../src/provenance.mjs";
 
 const NOTATIONS = "data/core/notations.jsonl";
 const MANIFEST = "manifest.json";
@@ -149,13 +150,13 @@ const next = cards.map((card) => {
     if (key === "precedence" || key === "associativity") continue;
     rebuilt[key] = sc[key];
     if (key === "arity") {
-      rebuilt.precedence = precedence;
-      rebuilt.associativity = associativity;
+      rebuilt.precedence = keepIfSame(sc.precedence, precedence);
+      rebuilt.associativity = keepIfSame(sc.associativity, associativity);
     }
   }
   if (!("precedence" in rebuilt)) {
-    rebuilt.precedence = precedence;
-    rebuilt.associativity = associativity;
+    rebuilt.precedence = keepIfSame(sc.precedence, precedence);
+    rebuilt.associativity = keepIfSame(sc.associativity, associativity);
   }
   out.syntax_classes = rebuilt;
   out.field_status["syntax_classes.precedence"] = status;

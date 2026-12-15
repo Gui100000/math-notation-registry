@@ -145,7 +145,7 @@ console.log(`entries: ${entries} (${singleTargets} one target codepoint, ${multi
 console.log(`cards without a confusable: ${notations.length - patches.length}`);
 console.log(`discarded rows: ${discarded.length}, invalid targets: ${invalid.length}`);
 
-const expected = { notations: 2171, cards: 1266, entries: 1266, single: 1150, multi: 116, without: 905, discarded: 0, invalid: 0 };
+const expected = { notations: 2192, cards: 1268, entries: 1268, single: 1151, multi: 117, without: 924, discarded: 0, invalid: 0 };
 const got = {
   notations: notations.length,
   cards: patches.length,

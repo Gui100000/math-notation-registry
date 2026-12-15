@@ -2,6 +2,7 @@
 // Usage: node tools/merge_confusables_records.mjs [--patch <file>]
 import fs from "node:fs";
 import { readJsonl, writeJsonl } from "../src/jsonl.mjs";
+import { sameValue } from "../src/provenance.mjs";
 
 const args = process.argv.slice(2);
 const argOf = (flag, fallback) => {
@@ -16,11 +17,16 @@ const byId = new Map(notations.map((n) => [n.notation_id, n]));
 const patches = readJsonl(patchPath);
 
 let applied = 0;
+let same = 0;
 const missing = [];
 for (const patch of patches) {
   const notation = byId.get(patch.notation_id);
   if (!notation) {
     missing.push(patch.notation_id);
+    continue;
+  }
+  if (sameValue(notation.confusables, patch.confusables)) {
+    same++;
     continue;
   }
   notation.confusables = patch.confusables;

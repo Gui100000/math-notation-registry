@@ -3,6 +3,7 @@
 // Usage: node tools/merge_latex_records.mjs [--patch <file>] [--reps <file>]
 import fs from "node:fs";
 import { readJsonl, writeJsonl } from "../src/jsonl.mjs";
+import { sameValue } from "../src/provenance.mjs";
 
 const args = process.argv.slice(2);
 const argOf = (flag, fallback) => {
@@ -20,6 +21,7 @@ const patches = readJsonl(patchPath);
 
 let applied = 0;
 let keptHand = 0;
+let same = 0;
 const missing = [];
 for (const patch of patches) {
   const notation = byId.get(patch.notation_id);
@@ -32,6 +34,10 @@ for (const patch of patches) {
   const isHand = typeof current === "object" && current !== null && current.provenance?.source_id === "hand";
   if (isHand && handValue !== "none") {
     keptHand++;
+    continue;
+  }
+  if (sameValue(current, patch.tex_atom_class)) {
+    same++;
     continue;
   }
   notation.syntax_classes.tex_atom_class = patch.tex_atom_class;

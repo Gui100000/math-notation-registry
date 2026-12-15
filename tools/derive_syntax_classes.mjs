@@ -2,6 +2,7 @@
 // Fixity comes from the MathML operator dictionary (D12); arity follows from the form (D16).
 // Usage: node tools/derive_syntax_classes.mjs [--check]
 import fs from "node:fs";
+import { keepIfSame } from "../src/provenance.mjs";
 import crypto from "node:crypto";
 import { readJsonl, writeJsonl, dumps } from "../src/jsonl.mjs";
 
@@ -103,8 +104,8 @@ const next = notations.map((card) => {
     if (key === "fixity" || key === "arity") continue;
     rebuilt[key] = sc[key];
     if (key === "tex_atom_class") {
-      rebuilt.fixity = fixity;
-      rebuilt.arity = arity;
+      rebuilt.fixity = keepIfSame(sc.fixity, fixity);
+      rebuilt.arity = keepIfSame(sc.arity, arity);
     }
   }
   if (!("fixity" in rebuilt)) {

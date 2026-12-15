@@ -10,3 +10,6 @@
 5. Unicode does not delete codepoints. It does rename, reclassify and deprecate sequences;
    LaTeX renames and drops commands. The registry must survive all of that without changing
    its own identifiers.
+6. A codepoint belongs to the card written for that single codepoint. A card for a sequence
+   (`not:seq:U003E_U003D`, written `>=`) does not own its characters, so `not:ucp:U003E` can
+   exist beside it.

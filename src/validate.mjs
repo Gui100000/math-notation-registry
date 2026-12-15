@@ -42,7 +42,7 @@ if (dupes.size) fail("duplicate notation_id: " + [...dupes].join(", "));
 const seenCodepoints = new Map();
 for (const n of notations) {
   const u = n.unicode;
-  if (!u || u === "none" || !Array.isArray(u.codepoints) || !u.codepoints.length) continue;
+  if (!u || u === "none" || !Array.isArray(u.codepoints) || u.codepoints.length !== 1) continue;
   const cp = u.codepoints[0];
   if (seenCodepoints.has(cp)) fail(`duplicate codepoint ${cp}: ${seenCodepoints.get(cp)} and ${n.notation_id}`);
   else seenCodepoints.set(cp, n.notation_id);
@@ -116,8 +116,8 @@ for (const n of notations) {
     }
   }
 }
-if (mathmlCards !== 912) fail(`mathml_operator_dict: expected 912 cards, got ${mathmlCards}`);
-if (mathmlEntries !== 937) fail(`mathml_operator_dict: expected 937 form entries, got ${mathmlEntries}`);
+if (mathmlCards !== 933) fail(`mathml_operator_dict: expected 933 cards, got ${mathmlCards}`);
+if (mathmlEntries !== 985) fail(`mathml_operator_dict: expected 985 form entries, got ${mathmlEntries}`);
 console.log(`ok mathml_operator_dict: ${mathmlCards} cards, ${mathmlEntries} form entries`);
 
 // fixity and arity: derived by tools/derive_syntax_classes.mjs (D16)
@@ -174,7 +174,7 @@ for (const n of notations) {
     fixityRule++;
   }
 }
-if (fixityDict !== 912) fail(`fixity: expected 912 cards from the dictionary, got ${fixityDict}`);
+if (fixityDict !== 933) fail(`fixity: expected 933 cards from the dictionary, got ${fixityDict}`);
 if (fixityRule !== 30) fail(`fixity: expected 30 cards from the atom class, got ${fixityRule}`);
 if (fixityNone !== 1132) fail(`fixity: expected 1132 cards that are not operators, got ${fixityNone}`);
 if (fixityNull !== 97) fail(`fixity: expected 97 cards with no settled position, got ${fixityNull}`);
@@ -224,13 +224,13 @@ for (const n of notations) {
   });
   precTally.set(prec.value.map((e) => `${e.form}/${e.class}`).join("+"), 1 + (precTally.get(prec.value.map((e) => `${e.form}/${e.class}`).join("+")) || 0));
 }
-const wantPrec = { none: 1173, "infix/relational": 541, "infix/multiplicative": 62, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 7, "prefix/unary+infix/additive": 3, "infix/application": 1, unknown: 266 };
+const wantPrec = { none: 1180, "infix/relational": 543, "infix/multiplicative": 63, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 8, "prefix/unary+infix/additive": 3, "prefix/unary+infix/additive+postfix/postfix": 2, "infix/exponent+postfix/postfix": 1, "infix/application": 1, unknown: 273 };
 for (const [k, count] of Object.entries(wantPrec)) {
   if ((precTally.get(k) || 0) !== count) fail(`precedence ${k}: expected ${count}, got ${precTally.get(k) || 0}`);
 }
-if ((precStatus.get("verified") || 0) !== 1905) fail(`precedence: expected 1905 verified cards, got ${precStatus.get("verified") || 0}`);
-if ((precStatus.get("unknown") || 0) !== 266) fail(`precedence: expected 266 unknown cards, got ${precStatus.get("unknown") || 0}`);
-console.log("ok precedence: 541 relational, 51 additive, 62 multiplicative, 53 large operators, 17 unary, 7 postfix, 1 application; 1173 none; 266 unknown");
+if ((precStatus.get("verified") || 0) !== 1919) fail(`precedence: expected 1919 verified cards, got ${precStatus.get("verified") || 0}`);
+if ((precStatus.get("unknown") || 0) !== 273) fail(`precedence: expected 273 unknown cards, got ${precStatus.get("unknown") || 0}`);
+console.log("ok precedence: 543 relational, 51 additive, 63 multiplicative, 53 large operators, 17 unary, 8 postfix, 1 application; 1180 none; 273 unknown");
 
 // confusables: UTS #39 confusables.txt, imported by
 // tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs
@@ -256,8 +256,8 @@ for (const n of notations) {
     seen.add(key);
   }
 }
-if (confusableCards !== 1266) fail(`confusables: expected 1266 cards, got ${confusableCards}`);
-if (confusableEntries !== 1266) fail(`confusables: expected 1266 entries, got ${confusableEntries}`);
+if (confusableCards !== 1268) fail(`confusables: expected 1268 cards, got ${confusableCards}`);
+if (confusableEntries !== 1268) fail(`confusables: expected 1268 entries, got ${confusableEntries}`);
 console.log(`ok confusables: ${confusableCards} cards, ${confusableEntries} entries`);
 
 // visual_metrics: STIX Two Math plus two fallbacks, by tools/generate_metrics_records.mjs
@@ -284,12 +284,12 @@ for (const n of notations) {
 }
 if (shasByFont.size !== 3) fail(`visual_metrics: expected 3 fonts, got ${[...shasByFont.keys()].join(", ")}`);
 for (const [name, set] of shasByFont) if (set.size !== 1) fail(`visual_metrics: more than one sha256 for ${name}`);
-if (metricCards !== 2171) fail(`visual_metrics: expected 2171 cards, got ${metricCards}`);
-if (metricEntries !== 2211) fail(`visual_metrics: expected 2211 entries, got ${metricEntries}`);
+if (metricCards !== 2192) fail(`visual_metrics: expected 2192 cards, got ${metricCards}`);
+if (metricEntries !== 2232) fail(`visual_metrics: expected 2232 entries, got ${metricEntries}`);
 if (twoEntries !== 40) fail(`visual_metrics: expected 40 cards with two entries, got ${twoEntries}`);
 if (uncovered !== 0) fail(`visual_metrics: ${uncovered} cards with no glyph in any font`);
-if (glyphPresent !== 2171) fail(`visual_metrics: expected a glyph for 2171 cards, got ${glyphPresent}`);
-if (mathVariants !== 97) fail(`visual_metrics: expected 97 cards with math variants, got ${mathVariants}`);
+if (glyphPresent !== 2192) fail(`visual_metrics: expected a glyph for 2192 cards, got ${glyphPresent}`);
+if (mathVariants !== 106) fail(`visual_metrics: expected 106 cards with math variants, got ${mathVariants}`);
 const entriesOf = (name) => notations.reduce((a, n) => a + (n.visual_metrics ?? []).filter((m) => m.font_name === name).length, 0);
 if (entriesOf("Noto Sans") !== 28) fail(`visual_metrics: expected 28 Noto Sans entries, got ${entriesOf("Noto Sans")}`);
 if (entriesOf("Noto Sans Math") !== 12) fail(`visual_metrics: expected 12 Noto Sans Math entries, got ${entriesOf("Noto Sans Math")}`);
@@ -353,23 +353,23 @@ for (const n of notations) {
   const status = n.field_status["syntax_classes.construct_role"];
   statusTally.set(status, (statusTally.get(status) || 0) + 1);
 }
-const wantRoles = { none: 1941, accent: 139, largeop: 47, fence: 41, radical: 3 };
+const wantRoles = { none: 1952, accent: 142, largeop: 47, fence: 48, radical: 3 };
 for (const [role, count] of Object.entries(wantRoles)) {
   if ((roleTally.get(role) || 0) !== count) fail(`construct_role ${role}: expected ${count}, got ${roleTally.get(role) || 0}`);
 }
-const wantSpecs = { none: 1941, accent_over_under: 139, big_operator_limits: 47, paired_fence: 41, radical: 3 };
+const wantSpecs = { none: 1952, accent_over_under: 142, big_operator_limits: 47, paired_fence: 48, radical: 3 };
 for (const [kind, count] of Object.entries(wantSpecs)) {
   if ((specTally.get(kind) || 0) !== count) fail(`structural_spec ${kind}: expected ${count}, got ${specTally.get(kind) || 0}`);
 }
-if ((statusTally.get("verified") || 0) !== 2074) fail(`construct_role: expected 2074 verified cards, got ${statusTally.get("verified") || 0}`);
+if ((statusTally.get("verified") || 0) !== 2095) fail(`construct_role: expected 2095 verified cards, got ${statusTally.get("verified") || 0}`);
 if ((statusTally.get("unknown") || 0) !== 97) fail(`construct_role: expected 97 unknown cards, got ${statusTally.get("unknown") || 0}`);
-if (closedFenceOk !== 40) fail(`structural_spec: expected 40 matched fence pairs, got ${closedFenceOk}`);
-console.log(`ok structure: 41 fences, 47 large operators, 139 accents, 3 radicals, 1941 none; 40 matched pairs, 1 mirrored by itself`);
+if (closedFenceOk !== 46) fail(`structural_spec: expected 46 matched fence pairs, got ${closedFenceOk}`);
+console.log(`ok structure: 48 fences, 47 large operators, 142 accents, 3 radicals, 1952 none; 46 matched pairs, 1 mirrored by itself`);
 
 // relations: typographic variants are derived by tools/derive_relations.mjs (D18)
 const relTypes = new Map();
 for (const r of rels) relTypes.set(r.rel_type, (relTypes.get(r.rel_type) || 0) + 1);
-if (rels.length !== 349) fail(`relations: expected 349 records, got ${rels.length}`);
+if (rels.length !== 352) fail(`relations: expected 352 records, got ${rels.length}`);
 if ((relTypes.get("typographic_variant") || 0) !== 292) fail(`relations: expected 292 typographic variants, got ${relTypes.get("typographic_variant") || 0}`);
 for (const r of rels) {
   if (r.rel_type === "typographic_variant") {
@@ -385,8 +385,8 @@ for (const r of rels) {
 }
 const semCounts = { negation: 0, converse: 0, dual: 0 };
 for (const r of rels) if (r.rel_type in semCounts && r.provenance?.source_id === "semantic_relations") semCounts[r.rel_type]++;
-if (semCounts.negation !== 35 || semCounts.converse !== 12 || semCounts.dual !== 8) fail(`semantic relations: expected 35 negation, 12 converse, 8 dual, got ${JSON.stringify(semCounts)}`);
-console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants, 35 negation, 12 converse, 8 dual`);
+if (semCounts.negation !== 37 || semCounts.converse !== 13 || semCounts.dual !== 8) fail(`semantic relations: expected 37 negation, 13 converse, 8 dual, got ${JSON.stringify(semCounts)}`);
+console.log(`ok relations: ${rels.length} records, ${relTypes.get("typographic_variant")} typographic variants, 37 negation, 13 converse, 8 dual`);
 
 
 // meanings and links: curated lexicon added by tools/derive_meanings.mjs (D20)
@@ -433,11 +433,11 @@ for (const m of meanings) {
   if (!meaningLinkCount.get(m.meaning_id)) fail(`meaning without any link: ${m.meaning_id}`);
   if (!m.definitions.length || typeof m.definitions[0].text_en !== "string") fail(`meaning without a definition: ${m.meaning_id}`);
 }
-if (meanings.length !== 127) fail(`meanings: expected 127 records, got ${meanings.length}`);
-if (links.length !== 163) fail(`notation_meanings: expected 163 links, got ${links.length}`);
+if (meanings.length !== 132) fail(`meanings: expected 132 records, got ${meanings.length}`);
+if (links.length !== 173) fail(`notation_meanings: expected 173 links, got ${links.length}`);
 const linkedNotations = new Set(links.map((l) => l.notation_id));
-if (linkedNotations.size !== 155) fail(`notation_meanings: expected links over 155 notations, got ${linkedNotations.size}`);
-if ((markerTally.get("primary") || 0) !== 140 || (markerTally.get("secondary") || 0) !== 23) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
+if (linkedNotations.size !== 165) fail(`notation_meanings: expected links over 165 notations, got ${linkedNotations.size}`);
+if ((markerTally.get("primary") || 0) !== 145 || (markerTally.get("secondary") || 0) !== 28) fail(`notation_meanings: marker counts changed: primary=${markerTally.get("primary") || 0}, secondary=${markerTally.get("secondary") || 0}`);
 console.log(`ok meanings: ${meanings.length} meanings, ${links.length} links over ${linkedNotations.size} notations (primary ${markerTally.get("primary") || 0}, secondary ${markerTally.get("secondary") || 0})`);
 
 // fixtures: positive must validate, negative must fail

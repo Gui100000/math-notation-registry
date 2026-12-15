@@ -56,7 +56,7 @@ export const MEANINGS = [
   { id: "ctx:order.approximately_equal", name: "approximately equal", definition: "a is approximately equal to b: a and b agree up to some tolerance that the context states.", links: [{ n: "not:ucp:U2248" }] },
   { id: "ctx:order.asymptotically_equal", name: "asymptotically equal", definition: "f is asymptotically equal to g: the ratio f/g tends to one in the limit considered.", links: [{ n: "not:ucp:U2243" }] },
   { id: "ctx:order.proportional_to", name: "proportional to", definition: "y is proportional to x: y is a constant multiple of x.", links: [{ n: "not:ucp:U221D" }] },
-  { id: "ctx:order.divides", name: "divides", definition: "a divides b: b is an integer multiple of a.", links: [{ n: "not:ucp:U2223" }] },
+  { id: "ctx:order.divides", name: "divides", definition: "a divides b: b is an integer multiple of a.", links: [{ n: "not:ucp:U2223" }, { n: "not:ucp:U007C", marker: "secondary", fixity: "infix" }] },
   { id: "ctx:order.does_not_divide", name: "does not divide", definition: "a does not divide b: b is not an integer multiple of a.", links: [{ n: "not:ucp:U2224" }] },
   { id: "ctx:order.parallel_to", name: "parallel to", definition: "Two lines or vectors are parallel when they point in the same or in opposite directions.", links: [{ n: "not:ucp:U2225" }] },
   { id: "ctx:order.not_parallel_to", name: "not parallel to", definition: "Two lines or vectors are not parallel when neither is a multiple of the other.", links: [{ n: "not:ucp:U2226" }] },
@@ -76,11 +76,11 @@ export const MEANINGS = [
   { id: "ctx:function.application", name: "function application", definition: "The invisible operator that applies the function on its left to the argument on its right, as in f(x).", links: [{ n: "not:ucp:U2061" }] },
 
   // Arithmetic
-  { id: "ctx:arithmetic.addition", name: "addition", definition: "a plus b is the sum of a and b; the invisible plus marks an addition that is not written.", links: [{ n: "not:ucp:U2064" }] },
-  { id: "ctx:arithmetic.subtraction", name: "subtraction", definition: "a minus b is the difference of a and b.", links: [{ n: "not:ucp:U2212", fixity: "infix" }] },
+  { id: "ctx:arithmetic.addition", name: "addition", definition: "a plus b is the sum of a and b; the invisible plus marks an addition that is not written.", links: [{ n: "not:ucp:U2064" }, { n: "not:ucp:U002B", marker: "secondary", fixity: "infix" }] },
+  { id: "ctx:arithmetic.subtraction", name: "subtraction", definition: "a minus b is the difference of a and b.", links: [{ n: "not:ucp:U2212", fixity: "infix" }, { n: "not:ucp:U002D", marker: "secondary", fixity: "infix" }] },
   { id: "ctx:arithmetic.negation", name: "negation of a quantity", definition: "The unary minus before a quantity gives its additive inverse.", links: [{ n: "not:ucp:U2212", fixity: "prefix" }] },
-  { id: "ctx:arithmetic.multiplication", name: "multiplication", definition: "a times b is the product of a and b; the invisible times marks a product written by juxtaposition.", links: [{ n: "not:ucp:U00D7" }, { n: "not:ucp:U2062", marker: "secondary" }, { n: "not:ucp:U22C5", marker: "secondary" }, { n: "not:ucp:U2219", marker: "secondary" }] },
-  { id: "ctx:arithmetic.division", name: "division", definition: "a divided by b is the quotient of a by b.", links: [{ n: "not:ucp:U00F7" }, { n: "not:ucp:U2215" }] },
+  { id: "ctx:arithmetic.multiplication", name: "multiplication", definition: "a times b is the product of a and b; the invisible times marks a product written by juxtaposition.", links: [{ n: "not:ucp:U00D7" }, { n: "not:ucp:U2062", marker: "secondary" }, { n: "not:ucp:U22C5", marker: "secondary" }, { n: "not:ucp:U2219", marker: "secondary" }, { n: "not:ucp:U002A", marker: "secondary" }] },
+  { id: "ctx:arithmetic.division", name: "division", definition: "a divided by b is the quotient of a by b.", links: [{ n: "not:ucp:U00F7" }, { n: "not:ucp:U2215" }, { n: "not:ucp:U002F", marker: "secondary" }] },
   { id: "ctx:arithmetic.plus_or_minus", name: "plus or minus", definition: "a plus or minus b stands for the two values a + b and a - b.", links: [{ n: "not:ucp:U00B1", fixity: "infix" }] },
   { id: "ctx:arithmetic.minus_or_plus", name: "minus or plus", definition: "a minus or plus b stands for the two values a - b and a + b.", links: [{ n: "not:ucp:U2213", fixity: "infix" }] },
   { id: "ctx:arithmetic.square_root", name: "square root", definition: "The non-negative number whose square is the operand.", links: [{ n: "not:ucp:U221A" }] },
@@ -163,4 +163,10 @@ export const MEANINGS = [
   { id: "ctx:algebra.normal_subgroup_or_equal", name: "normal subgroup of or equal to", definition: "H is a normal subgroup of G or equal to G.", links: [{ n: "not:ucp:U22B4" }] },
   { id: "ctx:algebra.contains_normal_subgroup_or_equal", name: "contains as normal subgroup or equal to", definition: "G contains H as a normal subgroup or is equal to H.", links: [{ n: "not:ucp:U22B5" }] },
   { id: "ctx:algebra.semidirect_product", name: "semidirect product", definition: "The semidirect product of two groups combines a normal subgroup and a subgroup that acts on it by automorphisms.", links: [{ n: "not:ucp:U22C9" }, { n: "not:ucp:U22CA" }, { n: "not:ucp:U22CB" }, { n: "not:ucp:U22CC" }] },
+  // ASCII forms (D22)
+  { id: "ctx:order.less_than", name: "less than", definition: "a is less than b: a is smaller than b in the order considered.", links: [{ n: "not:ucp:U003C" }] },
+  { id: "ctx:order.greater_than", name: "greater than", definition: "a is greater than b: a is larger than b in the order considered.", links: [{ n: "not:ucp:U003E" }] },
+  { id: "ctx:arithmetic.exponentiation", name: "exponentiation", definition: "a raised to b is the product of b copies of a when b is a whole number, and the matching power otherwise.", links: [{ n: "not:ucp:U005E", fixity: "infix" }] },
+  { id: "ctx:arithmetic.factorial", name: "factorial", definition: "n factorial is the product of the whole numbers from 1 to n, and 1 when n is 0.", links: [{ n: "not:ucp:U0021", fixity: "postfix" }] },
+  { id: "ctx:arithmetic.percent", name: "percent", definition: "A number followed by the percent sign is that number divided by one hundred.", links: [{ n: "not:ucp:U0025" }] },
 ];

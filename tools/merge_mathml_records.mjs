@@ -3,6 +3,7 @@
 // Usage: node tools/merge_mathml_records.mjs [--patch <file>]
 import fs from "node:fs";
 import { readJsonl, writeJsonl } from "../src/jsonl.mjs";
+import { sameValue } from "../src/provenance.mjs";
 
 const args = process.argv.slice(2);
 const argOf = (flag, fallback) => {
@@ -18,6 +19,7 @@ const patches = readJsonl(patchPath);
 
 let applied = 0;
 let keptHand = 0;
+let same = 0;
 const missing = [];
 for (const patch of patches) {
   const notation = byId.get(patch.notation_id);
@@ -31,6 +33,10 @@ for (const patch of patches) {
   const isHand = status === "verified" && sources.some((s) => s !== "mathml3_appendix_c");
   if (isHand) {
     keptHand++;
+    continue;
+  }
+  if (sameValue(current, patch.mathml_operator_dict)) {
+    same++;
     continue;
   }
   notation.syntax_classes.mathml_operator_dict = patch.mathml_operator_dict;

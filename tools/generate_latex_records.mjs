@@ -49,13 +49,21 @@ const RANGES = [
   [0x1d400, 0x1d7ff, []],
   [0x239b, 0x23ad, []],
 ];
+// ASCII characters with a math role: the 20 that unicode-math (unicode-math-table.tex)
+// gives an atom class, plus the TeX primitives - * ^ _ ~ and the bar |, minus the
+// catcode characters # $ & @ and the plain punctuation not used in formulas.
+const ASCII_MATH = [
+  0x0021, 0x0025, 0x0028, 0x0029, 0x002a, 0x002b, 0x002c, 0x002d, 0x002f, 0x003a, 0x003b,
+  0x003c, 0x003e, 0x005b, 0x005d, 0x005e, 0x005f, 0x007b, 0x007c, 0x007d, 0x007e,
+];
+
 const SINGLES = [
   0x00b1, 0x00b7, 0x00d7, 0x00f7, 0x00ac, 0x00b0, 0x2026, 0x2032, 0x2033, 0x2034, 0x2035, 0x2036, 0x2037,
   0x2061, 0x2062, 0x2063, 0x2064, 0x2308, 0x2309, 0x230a, 0x230b, 0x2320, 0x2321, 0x2329, 0x232a,
 ];
 
 function wantedCodepoints() {
-  const set = new Set(SINGLES);
+  const set = new Set([...SINGLES, ...ASCII_MATH]);
   for (const [lo, hi, gaps] of RANGES) {
     for (let cp = lo; cp <= hi; cp++) {
       if (gaps.some(([a, b]) => cp >= a && cp <= b)) continue;
@@ -227,7 +235,7 @@ console.log(`patches: ${patches.length} (${distribution})`);
 console.log(`representations: ${reps.length}, classic: ${classicCount}`);
 console.log(`codepoints without a command: ${noCommand}`);
 
-const expected = { codepoints: 2169, patches: 2060, mathord: 1252, mathrel: 539, mathbin: 161, mathop: 60, mathopen: 25, mathclose: 22, none: 1, reps: 3345, classic: 1285, noCommand: 99 };
+const expected = { codepoints: 2190, patches: 2076, mathord: 1254, mathrel: 541, mathbin: 162, mathop: 60, mathopen: 28, mathclose: 26, none: 2, reps: 3369, classic: 1293, noCommand: 101 };
 const got = {
   codepoints: codepoints.length,
   patches: patches.length,

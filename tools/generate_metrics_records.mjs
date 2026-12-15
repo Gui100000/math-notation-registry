@@ -240,7 +240,7 @@ const expectedBbox = (id, family, bbox, advance) => {
 expectedBbox("not:ucp:U0370", "Noto Sans", [97, 0, 398, 714], 443);
 expectedBbox("not:ucp:U21EB", "Noto Sans Math", [51, -117, 611, 683], 662);
 
-const expected = { cards: 2171, entries: 2211, two: 40, max: 2, stix: 2131, absent: 40, variants: 97, notoMath: 12, notoSans: 28, uncovered: 0 };
+const expected = { cards: 2192, entries: 2232, two: 40, max: 2, stix: 2152, absent: 40, variants: 106, notoMath: 12, notoSans: 28, uncovered: 0 };
 const got = {
   cards: patches.length,
   entries: totalEntries,

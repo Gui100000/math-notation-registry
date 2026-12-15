@@ -27,6 +27,8 @@ const NEGATIONS = [
   ["U2283", "U2285"], // superset / not a superset
   ["U2286", "U2288"], // subset or equal / neither subset nor equal
   ["U2287", "U2289"], // superset or equal / neither superset nor equal
+  ["U003C", "U226E"], // less than / neither less than nor equal to
+  ["U003E", "U226F"], // greater than / neither greater than nor equal to
   ["U2223", "U2224"], // divides / does not divide
   ["U2225", "U2226"], // parallel to / not parallel to
   ["U2264", "U2270"], // less than or equal / neither less than nor equal
@@ -57,6 +59,7 @@ const CONVERSE = [
   ["U2282", "U2283"], // subset / superset
   ["U2286", "U2287"], // subset or equal / superset or equal
   ["U228A", "U228B"], // proper subset / proper superset
+  ["U003C", "U003E"], // less than / greater than
   ["U2264", "U2265"], // less than or equal / greater than or equal
   ["U227A", "U227B"], // precedes / succeeds
   ["U227C", "U227D"], // precedes or equal / succeeds or equal
@@ -94,6 +97,7 @@ const CP = {
   U2282: "SUBSET OF", U2284: "NOT A SUBSET OF", U2283: "SUPERSET OF", U2285: "NOT A SUPERSET OF",
   U2286: "SUBSET OF OR EQUAL TO", U2288: "NEITHER A SUBSET OF NOR EQUAL TO", U2287: "SUPERSET OF OR EQUAL TO",
   U2289: "NEITHER A SUPERSET OF NOR EQUAL TO", U2223: "DIVIDES", U2224: "DOES NOT DIVIDE", U2225: "PARALLEL TO",
+  U003C: "LESS-THAN SIGN", U003E: "GREATER-THAN SIGN", U226E: "NEITHER LESS-THAN NOR EQUAL TO", U226F: "NEITHER GREATER-THAN NOR EQUAL TO",
   U2226: "NOT PARALLEL TO", U2264: "LESS-THAN OR EQUAL TO", U2270: "NEITHER LESS-THAN NOR EQUAL TO",
   U2265: "GREATER-THAN OR EQUAL TO", U2271: "NEITHER GREATER-THAN NOR EQUAL TO", U227A: "PRECEDES",
   U2280: "DOES NOT PRECEDE", U227B: "SUCCEEDS", U2281: "DOES NOT SUCCEED", U227C: "PRECEDES OR EQUAL TO",
