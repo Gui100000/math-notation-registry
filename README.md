@@ -13,6 +13,12 @@ Skeleton only. 2,171 notation records (five written by hand, 2,166 generated fro
 912 of the cards carry the MathML operator dictionary, with 937 form entries.
 Every card says where its operator sits (fixity) and how many arguments it takes (arity): 912 from the
 dictionary, 30 from the atom class, 1,132 that are not operators, 97 with no settled position.
+Every card that is an operator also carries the binding strength of each position (precedence) and how
+a chain of the same operator groups (associativity), stated as a convention: 732 cards carry a
+precedence by form (541 relational, 54 with an additive form, 62 multiplicative, 53 large operators,
+17 with a unary form, 7 postfix, 1 function application), 1,173 cards are verified to have none
+(not operators or fences), and 266 are unknown (97 with no settled position, 169 symbols with no
+conventional precedence).
 Every card says what part it plays in a two-dimensional construction (construct role) and, where it
 builds one, how the pieces fit (structural spec): 41 fences, 47 large operators, 139 accents and 3
 radicals have a spec, and 1,941 cards are verified to have none; 97 have no settled answer.

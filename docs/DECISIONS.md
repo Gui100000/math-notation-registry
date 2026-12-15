@@ -137,3 +137,34 @@ repertoire, mostly the plain ASCII letters, get no relation: a relation to somet
 does not hold would point outside the data. Nothing is inferred beyond that: a look-alike pair from
 UTS #39 stays a confusable and does not become a relation, because looking the same is not the same
 sense.
+
+## D19 — Precedence and associativity are a stated convention, not a property of the glyph
+`tools/derive_precedence.mjs` fills `syntax_classes.precedence` and `syntax_classes.associativity`.
+No Unicode file gives a precedence for mathematical operators: binding strength depends on the
+notation and the system that reads it. The registry therefore records the common convention, one
+entry for each form in `fixity`, and says so in every provenance (`rule_inference`, confidence C,
+`registry_rule`, `docs/DECISIONS.md D19`). The scale runs from 1 (binds loosest) to 8 (binds
+tightest): 1 `relational`, 2 `additive`, 3 `multiplicative`, 4 `large_operator`, 5 `unary`,
+6 `exponent`, 7 `postfix`, 8 `application`. Associativity follows the class: relations `none` (a
+chain `a < b < c` is not grouped), additive and multiplicative `left`, large operators, unary
+prefixes and powers `right`, postfix and application `left`. Parentheses override any level.
+
+The class comes from data already in the card. A fence (D17) and a card that is not an operator
+have no precedence: the value is `none` with status `verified`. An infix `mathrel` is `relational`.
+An infix operator takes `additive` or `multiplicative` from the words of its Unicode name: `PLUS`,
+`MINUS`, `UNION`, `CUP`, `VEE`, `OR`, `XOR`, `SUMMATION`, `COPRODUCT`, `AMALGAMATION`, `DASH`
+against `TIMES`, `MULTIPLICATION`, `DIVISION`, `DIVIDES`, `INTERSECTION`, `CAP`, `WEDGE`, `AND`,
+`ASTERISK`, `STAR`, `RING`, `PRODUCT`, `WREATH`, `SLASH`, `COMPOSITION`, `INTERIOR`, `SMASH`,
+`SHUFFLE`, `SEMIDIRECT`, `TENSOR`, `BULLET`, `MODULO` and `DOT`. `DOT` yields to a strong additive
+word, so `DOT PLUS` is additive and `DOT OPERATOR` is multiplicative; a name with one strong word
+of each family (`UNION ABOVE INTERSECTION`) is mixed and stays unknown. A prefix with variadic
+arity is a `large_operator`; any other prefix is `unary`; a postfix is `postfix`. Three codepoints
+are named directly: `U+005E` CIRCUMFLEX ACCENT is `exponent`, `U+2061` FUNCTION APPLICATION is
+`application`, `U+2062` INVISIBLE TIMES and `U+2064` INVISIBLE PLUS take their family. An infix
+`mathord` — an ordinary symbol that the operator dictionary lists as infix, such as arrows, angles
+and empty-set shapes — has no conventional precedence and stays `null` (`unknown`), as does a mixed
+name and every card whose position is unknown. Counts: 541 relational, 54 additive entries,
+62 multiplicative, 53 large operators, 17 unary entries, 7 postfix, 1 application; 1,173 `none`;
+266 unknown (97 from fixity, 169 operators with no settled convention). A multi-form symbol such as
+`−` gets one entry per form: `prefix/unary` and `infix/additive`. The level is not a theorem:
+`npm test` checks that every entry matches its class, its form and the counts above.

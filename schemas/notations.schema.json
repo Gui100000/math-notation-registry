@@ -160,6 +160,24 @@
               } }
           ]
         },
+        "precedence": {
+          "description": "Binding strength of the operator, one entry for each position in fixity. null = not settled, 'none' = verified: the glyph is not an operator or is a fence. The level is a convention (D19), overridden by parentheses.",
+          "oneOf": [
+            { "type": "null" },
+            { "const": "none" },
+            { "type": "object", "additionalProperties": false, "required": ["value", "provenance"],
+              "properties": { "value": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/PrecedenceEntry" } }, "provenance": { "$ref": "common.schema.json#/$defs/Provenance" } } }
+          ]
+        },
+        "associativity": {
+          "description": "Grouping of a chain of the same operator, one entry for each position in fixity. Same shapes as precedence.",
+          "oneOf": [
+            { "type": "null" },
+            { "const": "none" },
+            { "type": "object", "additionalProperties": false, "required": ["value", "provenance"],
+              "properties": { "value": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/AssociativityEntry" } }, "provenance": { "$ref": "common.schema.json#/$defs/Provenance" } } }
+          ]
+        },
         "construct_role": { "$ref": "common.schema.json#/$defs/ConstructionRole" },
         "mathml_operator_dict": {
           "oneOf": [

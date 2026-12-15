@@ -237,6 +237,67 @@
         }
       }
     },
+    "PrecedenceClass": {
+      "type": "string",
+      "enum": [
+        "relational",
+        "additive",
+        "multiplicative",
+        "large_operator",
+        "unary",
+        "exponent",
+        "postfix",
+        "application"
+      ],
+      "description": "Family an operator belongs to for binding strength: relational binds loosest (level 1), application binds tightest (level 8)."
+    },
+    "PrecedenceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "class",
+        "level"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/OperatorForm"
+        },
+        "class": {
+          "$ref": "#/$defs/PrecedenceClass"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      }
+    },
+    "AssociativityValue": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right",
+        "none"
+      ],
+      "description": "How a chain of the same operator is grouped: left (a-b-c = (a-b)-c), right, or none (a relation gives no grouping)."
+    },
+    "AssociativityEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "value"
+      ],
+      "properties": {
+        "form": {
+          "$ref": "#/$defs/OperatorForm"
+        },
+        "value": {
+          "$ref": "#/$defs/AssociativityValue"
+        }
+      }
+    },
     "FieldStatus": {
       "type": "string",
       "enum": [
@@ -257,6 +318,8 @@
         "syntax_classes.tex_atom_class",
         "syntax_classes.fixity",
         "syntax_classes.arity",
+        "syntax_classes.precedence",
+        "syntax_classes.associativity",
         "syntax_classes.construct_role",
         "syntax_classes.mathml_operator_dict",
         "confusables",

@@ -181,6 +181,57 @@ if (fixityNull !== 97) fail(`fixity: expected 97 cards with no settled position,
 if (variadic !== 53) fail(`arity: expected 53 variadic positions, got ${variadic}`);
 console.log(`ok fixity: ${fixityDict} from the dictionary, ${fixityRule} from the atom class, ${fixityNone} not operators, ${fixityNull} unknown; ${variadic} variadic`);
 
+// precedence and associativity: derived by tools/derive_precedence.mjs (D19)
+const PREC_LEVEL = { relational: 1, additive: 2, multiplicative: 3, large_operator: 4, unary: 5, exponent: 6, postfix: 7, application: 8 };
+const PREC_ASSOC = { relational: "none", additive: "left", multiplicative: "left", large_operator: "right", unary: "right", exponent: "right", postfix: "left", application: "left" };
+const precTally = new Map();
+const precStatus = new Map();
+for (const n of notations) {
+  const sc = n.syntax_classes;
+  const prec = sc.precedence, assoc = sc.associativity;
+  const status = n.field_status["syntax_classes.precedence"];
+  if (n.field_status["syntax_classes.associativity"] !== status) fail(`${n.notation_id}: precedence and associativity have different status`);
+  precStatus.set(status, (precStatus.get(status) || 0) + 1);
+  if (prec === null) {
+    if (assoc !== null) fail(`${n.notation_id}: associativity is set while precedence is null`);
+    if (status !== "unknown") fail(`${n.notation_id}: precedence is null but its status is ${status}`);
+    precTally.set("unknown", (precTally.get("unknown") || 0) + 1);
+    continue;
+  }
+  if (prec === "none") {
+    if (assoc !== "none") fail(`${n.notation_id}: associativity should be "none" when precedence is "none"`);
+    if (status !== "verified") fail(`${n.notation_id}: precedence is "none" but its status is ${status}`);
+    if (sc.fixity !== "none" && sc.construct_role !== "fence") fail(`${n.notation_id}: precedence is "none" but the card is neither a non-operator nor a fence`);
+    precTally.set("none", (precTally.get("none") || 0) + 1);
+    continue;
+  }
+  if (!prec || typeof prec !== "object" || !Array.isArray(prec.value) || !assoc || !Array.isArray(assoc.value)) {
+    fail(`${n.notation_id}: precedence or associativity is not an object with a non-empty value array`);
+    continue;
+  }
+  const forms = sc.fixity && typeof sc.fixity === "object" ? sc.fixity.value : null;
+  if (!forms || prec.value.length !== forms.length) fail(`${n.notation_id}: precedence entries do not match the fixity forms`);
+  if (assoc.value.length !== prec.value.length) fail(`${n.notation_id}: associativity entries do not match the precedence entries`);
+  if (prec.provenance?.method !== "rule_inference") fail(`${n.notation_id}: precedence provenance is not rule_inference`);
+  if (assoc.provenance?.method !== "rule_inference") fail(`${n.notation_id}: associativity provenance is not rule_inference`);
+  prec.value.forEach((e, i) => {
+    if (forms && e.form !== forms[i]) fail(`${n.notation_id}: precedence entry ${i} is not form ${forms[i]}`);
+    if (!(e.class in PREC_LEVEL)) fail(`${n.notation_id}: precedence class ${JSON.stringify(e.class)}`);
+    else if (e.level !== PREC_LEVEL[e.class]) fail(`${n.notation_id}: precedence level ${e.level} does not match class ${e.class}`);
+    const a = assoc.value[i];
+    if (!a || a.form !== e.form) fail(`${n.notation_id}: associativity entry ${i} is not form ${e.form}`);
+    else if (a.value !== PREC_ASSOC[e.class]) fail(`${n.notation_id}: associativity ${a.value} does not match class ${e.class}`);
+  });
+  precTally.set(prec.value.map((e) => `${e.form}/${e.class}`).join("+"), 1 + (precTally.get(prec.value.map((e) => `${e.form}/${e.class}`).join("+")) || 0));
+}
+const wantPrec = { none: 1173, "infix/relational": 541, "infix/multiplicative": 62, "prefix/large_operator": 53, "infix/additive": 51, "prefix/unary": 14, "postfix/postfix": 7, "prefix/unary+infix/additive": 3, "infix/application": 1, unknown: 266 };
+for (const [k, count] of Object.entries(wantPrec)) {
+  if ((precTally.get(k) || 0) !== count) fail(`precedence ${k}: expected ${count}, got ${precTally.get(k) || 0}`);
+}
+if ((precStatus.get("verified") || 0) !== 1905) fail(`precedence: expected 1905 verified cards, got ${precStatus.get("verified") || 0}`);
+if ((precStatus.get("unknown") || 0) !== 266) fail(`precedence: expected 266 unknown cards, got ${precStatus.get("unknown") || 0}`);
+console.log("ok precedence: 541 relational, 51 additive, 62 multiplicative, 53 large operators, 17 unary, 7 postfix, 1 application; 1173 none; 266 unknown");
+
 // confusables: UTS #39 confusables.txt, imported by
 // tools/generate_confusables_records.mjs and merged by tools/merge_confusables_records.mjs
 const CP_HEX = /^U\+[0-9A-F]{4,6}$/;
